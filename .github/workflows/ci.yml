@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Poetry build & unit tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12.16", "3.13.18"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install Poetry
+        run: pipx install poetry==2.5.3
+      - name: Install project with dev dependencies
+        run: poetry install --no-interaction --no-ansi
+      - name: Validate Poetry metadata and lock file
+        run: poetry check --lock
+      - name: Lint
+        run: poetry run ruff check src tests
+      - name: Build wheel and sdist
+        run: poetry build
+      - name: Run unit tests
+        run: poetry run pytest -m "not integration"
+      - name: Smoke test built wheel and CLI
+        run: |
+          python -m venv /tmp/smoke-venv
+          /tmp/smoke-venv/bin/pip install --quiet dist/*.whl
+          /tmp/smoke-venv/bin/python -c "import milvus_ai_apps; print(milvus_ai_apps.__version__)"
+          /tmp/smoke-venv/bin/milvus-ai-apps --version
+      - name: Upload distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-py${{ matrix.python-version }}
+          path: dist/*
+          if-no-files-found: error
+
+  milvus-lite-integration:
+    name: Milvus Lite integration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.16"
+      - name: Install Poetry
+        run: pipx install poetry==2.5.3
+      - name: Install project with milvus-lite extra
+        run: poetry install --no-interaction --no-ansi --extras milvus-lite
+      - name: Run Milvus Lite integration tests
+        env:
+          RUN_MILVUS_LITE: "1"
+        run: poetry run pytest -m integration

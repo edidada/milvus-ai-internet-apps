@@ -1,0 +1,58 @@
+[project]
+name = "milvus-ai-internet-apps"
+version = "0.1.0"
+description = "Industrial multi-tenant knowledge-base retrieval service powered by Milvus."
+readme = "README.md"
+requires-python = ">=3.12,<4.0"
+authors = [{ name = "edidada" }]
+keywords = ["milvus", "rag", "vector-search", "hybrid-search", "fastapi"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "fastapi==0.168.5",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "pymilvus==3.0.7",
+    "uvicorn==0.58.0",
+]
+
+[project.optional-dependencies]
+milvus-lite = ["milvus-lite==3.2.2"]
+
+[project.scripts]
+milvus-ai-apps = "milvus_ai_apps.cli:main"
+
+[dependency-groups]
+dev = [
+    "httpx==0.29.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[tool.poetry]
+packages = [{ include = "milvus_ai_apps", from = "src" }]
+
+[build-system]
+requires = ["poetry-core==2.5.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "integration: tests that require Milvus Lite (RUN_MILVUS_LITE=1)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]

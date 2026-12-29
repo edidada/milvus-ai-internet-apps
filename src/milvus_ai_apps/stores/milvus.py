@@ -1,0 +1,256 @@
+"""Milvus-backed vector store using MilvusClient and partition-key multi-tenancy."""
+
+from __future__ import annotations
+
+import json
+import re
+import threading
+from collections.abc import Sequence
+from typing import Any
+
+from milvus_ai_apps.stores.base import VectorRecord, VectorSearchHit, VectorStore
+
+_TENANT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+_DOC_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
+_OUTPUT_FIELDS = [
+    "pk",
+    "doc_id",
+    "chunk_index",
+    "title",
+    "source",
+    "content",
+    "metadata",
+]
+
+
+def _validate_identifier(value: str, pattern: re.Pattern[str], name: str) -> str:
+    if not isinstance(value, str) or not pattern.fullmatch(value):
+        raise ValueError(f"invalid {name}: {value!r}")
+    return value
+
+
+class MilvusVectorStore(VectorStore):
+    """Milvus adapter.
+
+    The collection schema uses a VARCHAR primary key (idempotent upserts), a
+    ``tenant_id`` partition key (physical tenant isolation and pruning), a JSON
+    metadata column, and a dense vector index configured by the caller.
+
+    ``pymilvus`` is imported lazily so the rest of the application can run
+    without initializing a Milvus client. Connecting with a local ``*.db`` URI
+    uses Milvus Lite in-process on Linux/macOS; production uses a standalone or
+    cloud endpoint (``http://host:19530`` / Zilliz Cloud URI).
+    """
+
+    def __init__(
+        self,
+        *,
+        uri: str,
+        collection_name: str,
+        dim: int,
+        token: str = "",
+        db_name: str = "",
+        index_type: str = "AUTOINDEX",
+        metric_type: str = "COSINE",
+        consistency_level: str = "Strong",
+        client: Any | None = None,
+    ) -> None:
+        if dim <= 0:
+            raise ValueError("dim must be positive")
+        self.uri = uri
+        self.collection_name = collection_name
+        self.dim = dim
+        self.token = token
+        self.db_name = db_name
+        self.index_type = index_type
+        self.metric_type = metric_type
+        self.consistency_level = consistency_level
+        self._client = client
+        self._ready = False
+        self._lock = threading.Lock()
+
+    def _get_client(self) -> Any:
+        if self._client is None:
+            with self._lock:
+                if self._client is None:
+                    from pymilvus import MilvusClient
+
+                    kwargs: dict[str, Any] = {"uri": self.uri}
+                    if self.token:
+                        kwargs["token"] = self.token
+                    if self.db_name:
+                        kwargs["db_name"] = self.db_name
+                    self._client = MilvusClient(**kwargs)
+        return self._client
+
+    def ensure_ready(self) -> None:
+        if self._ready:
+            return
+        with self._lock:
+            if self._ready:
+                return
+            from pymilvus import DataType, MilvusClient
+
+            client = self._get_client()
+            if not client.has_collection(self.collection_name):
+                schema = MilvusClient.create_schema(auto_id=False, enable_dynamic_field=False)
+                schema.add_field(
+                    field_name="pk",
+                    datatype=DataType.VARCHAR,
+                    is_primary=True,
+                    max_length=64,
+                )
+                schema.add_field(
+                    field_name="tenant_id",
+                    datatype=DataType.VARCHAR,
+                    max_length=64,
+                    is_partition_key=True,
+                )
+                schema.add_field(field_name="doc_id", datatype=DataType.VARCHAR, max_length=128)
+                schema.add_field(field_name="chunk_index", datatype=DataType.INT64)
+                schema.add_field(field_name="title", datatype=DataType.VARCHAR, max_length=4096)
+                schema.add_field(field_name="source", datatype=DataType.VARCHAR, max_length=4096)
+                schema.add_field(
+                    field_name="content", datatype=DataType.VARCHAR, max_length=16384
+                )
+                schema.add_field(
+                    field_name="content_sha256", datatype=DataType.VARCHAR, max_length=64
+                )
+                schema.add_field(field_name="metadata", datatype=DataType.JSON)
+                schema.add_field(
+                    field_name="vector", datatype=DataType.FLOAT_VECTOR, dim=self.dim
+                )
+                index_params = MilvusClient.prepare_index_params()
+                index_params.add_index(
+                    field_name="vector",
+                    index_type=self.index_type,
+                    metric_type=self.metric_type,
+                )
+                try:
+                    client.create_collection(
+                        collection_name=self.collection_name,
+                        schema=schema,
+                        index_params=index_params,
+                        consistency_level=self.consistency_level,
+                    )
+                except Exception:
+                    # Another worker may have created the collection concurrently.
+                    if not client.has_collection(self.collection_name):
+                        raise
+            self._ready = True
+
+    def upsert(self, records: Sequence[VectorRecord]) -> int:
+        if not records:
+            return 0
+        self.ensure_ready()
+        rows = []
+        for record in records:
+            _validate_identifier(record.tenant_id, _TENANT_RE, "tenant_id")
+            _validate_identifier(record.doc_id, _DOC_RE, "doc_id")
+            if len(record.vector) != self.dim:
+                raise ValueError(
+                    f"vector dimension mismatch: expected {self.dim}, got {len(record.vector)}"
+                )
+            rows.append(
+                {
+                    "pk": record.pk,
+                    "tenant_id": record.tenant_id,
+                    "doc_id": record.doc_id,
+                    "chunk_index": record.chunk_index,
+                    "title": record.title,
+                    "source": record.source,
+                    "content": record.content,
+                    "content_sha256": record.content_sha256,
+                    "metadata": record.metadata,
+                    "vector": [float(value) for value in record.vector],
+                }
+            )
+        self._get_client().upsert(collection_name=self.collection_name, data=rows)
+        return len(rows)
+
+    def search(
+        self, tenant_id: str, query_vector: Sequence[float], limit: int
+    ) -> list[VectorSearchHit]:
+        if limit <= 0:
+            return []
+        _validate_identifier(tenant_id, _TENANT_RE, "tenant_id")
+        if len(query_vector) != self.dim:
+            raise ValueError(
+                f"query vector dimension mismatch: expected {self.dim}, got {len(query_vector)}"
+            )
+        self.ensure_ready()
+        results = self._get_client().search(
+            collection_name=self.collection_name,
+            data=[[float(value) for value in query_vector]],
+            anns_field="vector",
+            filter=f'tenant_id == "{tenant_id}"',
+            limit=limit,
+            output_fields=_OUTPUT_FIELDS,
+            search_params={"metric_type": self.metric_type, "params": {}},
+        )
+        hits = results[0] if results else []
+        normalized: list[VectorSearchHit] = []
+        for hit in hits:
+            entity = hit.get("entity") or hit
+            metadata = entity.get("metadata", {})
+            if isinstance(metadata, str):
+                try:
+                    metadata = json.loads(metadata)
+                except json.JSONDecodeError:
+                    metadata = {}
+            if not isinstance(metadata, dict):
+                metadata = {}
+            normalized.append(
+                VectorSearchHit(
+                    pk=str(entity.get("pk", hit.get("id", ""))),
+                    doc_id=str(entity.get("doc_id", "")),
+                    chunk_index=int(entity.get("chunk_index", 0)),
+                    title=str(entity.get("title", "")),
+                    source=str(entity.get("source", "")),
+                    content=str(entity.get("content", "")),
+                    metadata=metadata,
+                    score=float(hit.get("distance", 0.0)),
+                )
+            )
+        return normalized
+
+    def delete_document(self, tenant_id: str, doc_id: str) -> int:
+        _validate_identifier(tenant_id, _TENANT_RE, "tenant_id")
+        _validate_identifier(doc_id, _DOC_RE, "doc_id")
+        self.ensure_ready()
+        result = self._get_client().delete(
+            collection_name=self.collection_name,
+            filter=f'tenant_id == "{tenant_id}" and doc_id == "{doc_id}"',
+        )
+        if isinstance(result, dict):
+            for key in ("delete_count", "deleted_count"):
+                if key in result:
+                    return int(result[key])
+        return 0
+
+    def health(self) -> dict[str, Any]:
+        try:
+            collections = self._get_client().list_collections()
+            exists = self.collection_name in collections
+            return {
+                "backend": "milvus",
+                "status": "ok" if exists else "degraded",
+                "collection": self.collection_name,
+                "collection_exists": exists,
+            }
+        except Exception as exc:  # pragma: no cover - depends on external service state
+            return {
+                "backend": "milvus",
+                "status": "error",
+                "collection": self.collection_name,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+
+    def close(self) -> None:
+        client = self._client
+        if client is not None:
+            try:
+                client.close()
+            except Exception:  # pragma: no cover - best-effort shutdown
+                pass
+        self._ready = False

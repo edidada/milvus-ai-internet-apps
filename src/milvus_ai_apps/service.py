@@ -1,0 +1,239 @@
+"""Application service orchestrating chunking, embedding, storage, and hybrid ranking."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from collections.abc import Sequence
+from time import perf_counter
+
+from milvus_ai_apps._version import __version__
+from milvus_ai_apps.chunking import TextChunker
+from milvus_ai_apps.config import Settings
+from milvus_ai_apps.embeddings import Embedder, HashingEmbedder
+from milvus_ai_apps.models import (
+    DeleteResponse,
+    DocumentIn,
+    HealthResponse,
+    IngestedDocument,
+    IngestResponse,
+    SearchHitModel,
+    SearchRequest,
+    SearchResponse,
+    DOC_ID_PATTERN,
+    TENANT_ID_PATTERN,
+)
+from milvus_ai_apps.rerank import hybrid_score, lexical_coverage_score
+from milvus_ai_apps.stores import (
+    InMemoryVectorStore,
+    MilvusVectorStore,
+    VectorRecord,
+    VectorStore,
+)
+
+_TENANT_RE = re.compile(TENANT_ID_PATTERN)
+_DOC_RE = re.compile(DOC_ID_PATTERN)
+
+
+class InvalidRequestError(ValueError):
+    """Raised when a request violates a domain validation rule."""
+
+
+def validate_tenant_id(tenant_id: str) -> str:
+    if not isinstance(tenant_id, str) or not _TENANT_RE.fullmatch(tenant_id):
+        raise InvalidRequestError(
+            "tenant_id must match ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        )
+    return tenant_id
+
+
+def validate_doc_id(doc_id: str) -> str:
+    if not isinstance(doc_id, str) or not _DOC_RE.fullmatch(doc_id):
+        raise InvalidRequestError(
+            "doc_id must match ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        )
+    return doc_id
+
+
+class KnowledgeBaseService:
+    """Multi-tenant ingestion and hybrid retrieval facade."""
+
+    def __init__(
+        self,
+        settings: Settings | None = None,
+        *,
+        store: VectorStore | None = None,
+        embedder: Embedder | None = None,
+        chunker: TextChunker | None = None,
+    ) -> None:
+        self.settings = settings or Settings()
+        self.embedder = embedder or HashingEmbedder(dim=self.settings.embedding_dim)
+        if self.embedder.dim != self.settings.embedding_dim:
+            raise ValueError(
+                "embedder.dim must match settings.embedding_dim "
+                f"({self.embedder.dim} != {self.settings.embedding_dim})"
+            )
+        self.store = store or self._build_store()
+        self.chunker = chunker or TextChunker(
+            chunk_size=self.settings.chunk_size,
+            chunk_overlap=self.settings.chunk_overlap,
+        )
+
+    def _build_store(self) -> VectorStore:
+        if self.settings.store_backend == "memory":
+            return InMemoryVectorStore()
+        return MilvusVectorStore(
+            uri=self.settings.milvus_uri,
+            collection_name=self.settings.milvus_collection,
+            dim=self.settings.embedding_dim,
+            token=self.settings.milvus_token,
+            db_name=self.settings.milvus_db,
+            index_type=self.settings.milvus_index_type,
+            metric_type=self.settings.milvus_metric_type,
+            consistency_level=self.settings.milvus_consistency_level,
+        )
+
+    def startup(self) -> None:
+        self.store.ensure_ready()
+
+    def shutdown(self) -> None:
+        self.store.close()
+
+    def ingest_documents(
+        self, tenant_id: str, documents: Sequence[DocumentIn]
+    ) -> IngestResponse:
+        validate_tenant_id(tenant_id)
+        if not documents:
+            raise InvalidRequestError("at least one document is required")
+        if len(documents) > self.settings.max_documents_per_request:
+            raise InvalidRequestError(
+                "too many documents in one request: "
+                f"{len(documents)} > {self.settings.max_documents_per_request}"
+            )
+
+        started = perf_counter()
+        results: list[IngestedDocument] = []
+        for document in documents:
+            validate_doc_id(document.doc_id)
+            chunks = self.chunker.split(document.content)
+            if not chunks:
+                raise InvalidRequestError(f"document {document.doc_id!r} has no indexable text")
+
+            contents = [chunk.content for chunk in chunks]
+            vectors = self.embedder.embed_documents(contents)
+            if len(vectors) != len(chunks):
+                raise InvalidRequestError("embedder returned an unexpected vector count")
+
+            records: list[VectorRecord] = []
+            for chunk, vector in zip(chunks, vectors, strict=True):
+                if len(vector) != self.settings.embedding_dim:
+                    raise InvalidRequestError(
+                        "embedder returned a vector with the wrong dimension"
+                    )
+                content_sha = hashlib.sha256(chunk.content.encode("utf-8")).hexdigest()
+                raw_key = (
+                    f"{tenant_id}\n{document.doc_id}\n{chunk.index}\n{content_sha}"
+                ).encode()
+                pk = hashlib.sha256(raw_key).hexdigest()
+                records.append(
+                    VectorRecord(
+                        pk=pk,
+                        tenant_id=tenant_id,
+                        doc_id=document.doc_id,
+                        chunk_index=chunk.index,
+                        title=document.title,
+                        source=document.source,
+                        content=chunk.content,
+                        content_sha256=content_sha,
+                        metadata=dict(document.metadata),
+                        vector=[float(value) for value in vector],
+                    )
+                )
+
+            # Replace the document atomically from the caller's point of view:
+            # remove stale chunks from an older version, then upsert new chunks.
+            self.store.delete_document(tenant_id, document.doc_id)
+            upserted = 0
+            batch_size = self.settings.upsert_batch_size
+            for offset in range(0, len(records), batch_size):
+                upserted += self.store.upsert(records[offset : offset + batch_size])
+            results.append(
+                IngestedDocument(
+                    doc_id=document.doc_id,
+                    chunks=len(chunks),
+                    upserted=upserted,
+                )
+            )
+
+        return IngestResponse(
+            tenant_id=tenant_id,
+            documents=results,
+            total_chunks=sum(item.chunks for item in results),
+            total_upserted=sum(item.upserted for item in results),
+            took_ms=round((perf_counter() - started) * 1000.0, 3),
+        )
+
+    def search(self, tenant_id: str, request: SearchRequest) -> SearchResponse:
+        validate_tenant_id(tenant_id)
+        settings = self.settings
+        top_k = request.top_k if request.top_k is not None else settings.default_top_k
+        candidate_k = (
+            request.candidate_k
+            if request.candidate_k is not None
+            else settings.default_candidate_k
+        )
+        candidate_k = max(candidate_k, top_k)
+        alpha = request.alpha if request.alpha is not None else settings.default_alpha
+
+        started = perf_counter()
+        query_vector = self.embedder.embed_query(request.query)
+        if len(query_vector) != settings.embedding_dim:
+            raise InvalidRequestError("query embedding has the wrong dimension")
+
+        candidates = self.store.search(tenant_id, query_vector, limit=candidate_k)
+        ranked: list[tuple[float, float, str, SearchHitModel]] = []
+        for hit in candidates:
+            lexical = lexical_coverage_score(request.query, hit.content, hit.title)
+            combined = hybrid_score(hit.score, lexical, alpha)
+            model = SearchHitModel(
+                doc_id=hit.doc_id,
+                chunk_index=hit.chunk_index,
+                title=hit.title,
+                source=hit.source,
+                content=hit.content,
+                score=round(combined, 6),
+                vector_score=round(hit.score, 6),
+                lexical_score=round(lexical, 6),
+                metadata=hit.metadata,
+            )
+            ranked.append((combined, hit.score, hit.pk, model))
+        ranked.sort(key=lambda item: (-item[0], -item[1], item[2]))
+
+        return SearchResponse(
+            tenant_id=tenant_id,
+            query=request.query,
+            hits=[item[3] for item in ranked[:top_k]],
+            took_ms=round((perf_counter() - started) * 1000.0, 3),
+        )
+
+    def delete_document(self, tenant_id: str, doc_id: str) -> DeleteResponse:
+        validate_tenant_id(tenant_id)
+        validate_doc_id(doc_id)
+        started = perf_counter()
+        removed = self.store.delete_document(tenant_id, doc_id)
+        return DeleteResponse(
+            tenant_id=tenant_id,
+            doc_id=doc_id,
+            deleted_chunks=removed,
+            took_ms=round((perf_counter() - started) * 1000.0, 3),
+        )
+
+    def health(self) -> HealthResponse:
+        details = self.store.health()
+        status = "ok" if details.get("status") == "ok" else "unavailable"
+        return HealthResponse(
+            status=status,
+            app=self.settings.app_name,
+            version=__version__,
+            details=details,
+        )
