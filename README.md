@@ -131,6 +131,7 @@ export MILVUS_APP_MILVUS_METRIC_TYPE=COSINE
 ├── README.md
 ├── README.txt                   # 原始 Milvus 工业界场景笔记
 ├── docs/architecture.md         # 架构与生产落地说明
+├── docs/github_action/          # Actions 运行日志与结论归档
 ├── pyproject.toml               # PEP 621 + Poetry 构建配置
 ├── poetry.lock
 ├── src/milvus_ai_apps/
