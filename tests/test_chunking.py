@@ -36,8 +36,8 @@ def test_cjk_sentences_join_without_spaces() -> None:
 def test_single_long_atom_is_hard_split_with_overlap() -> None:
     chunks = TextChunker(chunk_size=100, chunk_overlap=20).split("a" * 250)
     assert [len(chunk.content) for chunk in chunks] == [100, 100, 90]
-    assert chunks[1].startswith(chunks[0].content[-20:])
-    assert chunks[2].startswith(chunks[1].content[-20:])
+    assert chunks[1].content.startswith(chunks[0].content[-20:])
+    assert chunks[2].content.startswith(chunks[1].content[-20:])
 
 
 def test_invalid_chunker_configuration_raises() -> None:

@@ -227,6 +227,9 @@ class MilvusVectorStore(VectorStore):
             for key in ("delete_count", "deleted_count"):
                 if key in result:
                     return int(result[key])
+        if isinstance(result, list):
+            # MilvusClient may return the deleted primary keys instead of a count.
+            return len(result)
         return 0
 
     def health(self) -> dict[str, Any]:

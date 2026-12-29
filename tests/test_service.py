@@ -66,8 +66,8 @@ def test_ingest_search_and_tenant_isolation() -> None:
 
 
 def test_reingest_replaces_stale_chunks_and_is_idempotent() -> None:
-    service = _service(chunk_size=40, chunk_overlap=5)
-    long_content = "第一段介绍 Milvus 向量检索。" * 6
+    service = _service(chunk_size=100, chunk_overlap=10)
+    long_content = "第一段介绍 Milvus 向量检索。" * 20
     first = service.ingest_documents(
         "acme", [DocumentIn(doc_id="doc-1", content=long_content)]
     )
