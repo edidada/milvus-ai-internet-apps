@@ -67,7 +67,8 @@ class MilvusVectorStore(VectorStore):
         self.consistency_level = consistency_level
         self._client = client
         self._ready = False
-        self._lock = threading.Lock()
+        # Re-entrant: ensure_ready() holds the lock while lazily creating the client.
+        self._lock = threading.RLock()
 
     def _get_client(self) -> Any:
         if self._client is None:

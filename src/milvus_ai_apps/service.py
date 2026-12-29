@@ -12,6 +12,8 @@ from milvus_ai_apps.chunking import TextChunker
 from milvus_ai_apps.config import Settings
 from milvus_ai_apps.embeddings import Embedder, HashingEmbedder
 from milvus_ai_apps.models import (
+    DOC_ID_PATTERN,
+    TENANT_ID_PATTERN,
     DeleteResponse,
     DocumentIn,
     HealthResponse,
@@ -20,8 +22,6 @@ from milvus_ai_apps.models import (
     SearchHitModel,
     SearchRequest,
     SearchResponse,
-    DOC_ID_PATTERN,
-    TENANT_ID_PATTERN,
 )
 from milvus_ai_apps.rerank import hybrid_score, lexical_coverage_score
 from milvus_ai_apps.stores import (

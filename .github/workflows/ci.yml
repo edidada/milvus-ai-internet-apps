@@ -20,6 +20,7 @@ jobs:
   build-test:
     name: Poetry build & unit tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -59,6 +60,7 @@ jobs:
   milvus-lite-integration:
     name: Milvus Lite integration
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
