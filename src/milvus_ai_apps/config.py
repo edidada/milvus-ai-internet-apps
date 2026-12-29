@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     # Milvus connection and collection settings
     milvus_uri: str = "http://localhost:19530"
     milvus_token: str = ""
+    milvus_user: str = ""
+    milvus_password: str = Field(default="", repr=False)
     milvus_db: str = ""
     milvus_collection: str = "milvus_ai_chunks"
     milvus_index_type: str = "AUTOINDEX"

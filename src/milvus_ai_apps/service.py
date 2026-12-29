@@ -87,6 +87,8 @@ class KnowledgeBaseService:
             collection_name=self.settings.milvus_collection,
             dim=self.settings.embedding_dim,
             token=self.settings.milvus_token,
+            user=self.settings.milvus_user,
+            password=self.settings.milvus_password,
             db_name=self.settings.milvus_db,
             index_type=self.settings.milvus_index_type,
             metric_type=self.settings.milvus_metric_type,

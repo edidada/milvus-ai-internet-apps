@@ -102,13 +102,16 @@ curl http://127.0.0.1:8000/readyz
 
 ```bash
 export MILVUS_APP_STORE_BACKEND=milvus
-export MILVUS_APP_MILVUS_URI=http://127.0.0.1:19530   # 或 Zilliz Cloud URI
-export MILVUS_APP_MILVUS_TOKEN=...                     # 开启鉴权时
+export MILVUS_APP_MILVUS_URI=http://127.0.0.1:19530   # TLS 关闭用 http://，开启用 https://
+export MILVUS_APP_MILVUS_USER=root                     # 用户名/密码鉴权
+export MILVUS_APP_MILVUS_PASSWORD=...                  # 或使用 MILVUS_APP_MILVUS_TOKEN=...
 export MILVUS_APP_MILVUS_DB=default
 export MILVUS_APP_MILVUS_COLLECTION=milvus_ai_chunks
 export MILVUS_APP_MILVUS_INDEX_TYPE=AUTOINDEX          # 可按需改为 HNSW
 export MILVUS_APP_MILVUS_METRIC_TYPE=COSINE
 ```
+
+也可以把上述变量写入项目根目录的 `.env`（已被 `.gitignore` 忽略，禁止提交真实密码），`pydantic-settings` 会自动加载。
 
 - `MilvusVectorStore` 首次启动时 `ensure_ready()` 自动建 collection、schema 与向量索引（并发创建有兜底判断）。
 - 生产建议使用独立 Milvus 集群、鉴权 Token、持久化卷与监控；Embedding 模型可通过实现 `milvus_ai_apps.embeddings.Embedder` 注入 `create_app(embedder=...)` 或 `KnowledgeBaseService`，保证 `dim` 与 `MILVUS_APP_EMBEDDING_DIM` 一致即可。

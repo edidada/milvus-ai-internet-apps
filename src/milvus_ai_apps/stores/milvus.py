@@ -49,6 +49,8 @@ class MilvusVectorStore(VectorStore):
         collection_name: str,
         dim: int,
         token: str = "",
+        user: str = "",
+        password: str = "",
         db_name: str = "",
         index_type: str = "AUTOINDEX",
         metric_type: str = "COSINE",
@@ -61,6 +63,8 @@ class MilvusVectorStore(VectorStore):
         self.collection_name = collection_name
         self.dim = dim
         self.token = token
+        self.user = user
+        self.password = password
         self.db_name = db_name
         self.index_type = index_type
         self.metric_type = metric_type
@@ -79,6 +83,10 @@ class MilvusVectorStore(VectorStore):
                     kwargs: dict[str, Any] = {"uri": self.uri}
                     if self.token:
                         kwargs["token"] = self.token
+                    if self.user:
+                        kwargs["user"] = self.user
+                    if self.password:
+                        kwargs["password"] = self.password
                     if self.db_name:
                         kwargs["db_name"] = self.db_name
                     self._client = MilvusClient(**kwargs)
