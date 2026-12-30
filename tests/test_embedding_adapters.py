@@ -27,7 +27,10 @@ def test_openai_compatible_embedder_sends_auth_and_orders_by_index() -> None:
         assert headers["Authorization"] == "Bearer secret-key"
         inputs = payload["input"]
         entries = [
-            {"index": i, "embedding": [float(i + 1), 0.0, 0.0, 0.0]}
+            {
+                "index": i,
+                "embedding": [float(i + 1)] + [0.0] * 7,
+            }
             for i in range(len(inputs))
         ]
         return {"data": list(reversed(entries))}
@@ -36,12 +39,12 @@ def test_openai_compatible_embedder_sends_auth_and_orders_by_index() -> None:
         base_url="http://embedding.local/v1/",
         api_key="secret-key",
         model="embed-model",
-        dim=4,
+        dim=8,
         batch_size=1,
         transport=transport,
     )
     vectors = embedder.embed_documents(["first", "second"])
-    assert vectors == [[1.0, 0.0, 0.0, 0.0], [2.0, 0.0, 0.0, 0.0]]
+    assert vectors == [[1.0] + [0.0] * 7, [2.0] + [0.0] * 7]
     assert len(calls) == 2
     assert calls[0][0] == "http://embedding.local/v1/embeddings"
     assert calls[0][2]["input"] == ["first"]
@@ -51,16 +54,16 @@ def test_openai_compatible_embedder_sends_auth_and_orders_by_index() -> None:
 
     def query_transport(url, headers, payload):
         query_calls.append(payload)
-        return {"data": [{"index": 0, "embedding": [0.5, 0.5, 0.0, 0.0]}]}
+        return {"data": [{"index": 0, "embedding": [0.5, 0.5] + [0.0] * 6}]}
 
     query_embedder = OpenAICompatibleEmbedder(
         base_url="http://embedding.local/v1",
         api_key="",
         model="embed-model",
-        dim=4,
+        dim=8,
         transport=query_transport,
     )
-    assert query_embedder.embed_query("hello") == [0.5, 0.5, 0.0, 0.0]
+    assert query_embedder.embed_query("hello") == [0.5, 0.5] + [0.0] * 6
     assert query_calls[0]["input"] == ["hello"]
 
 
@@ -72,7 +75,7 @@ def test_openai_compatible_embedder_validates_dimension_and_count() -> None:
         base_url="http://embedding.local/v1",
         api_key="",
         model="m",
-        dim=4,
+        dim=8,
         transport=bad_dimension,
     )
     with pytest.raises(RuntimeError, match="dimension mismatch"):
@@ -85,7 +88,7 @@ def test_openai_compatible_embedder_validates_dimension_and_count() -> None:
         base_url="http://embedding.local/v1",
         api_key="",
         model="m",
-        dim=4,
+        dim=8,
         transport=bad_count,
     )
     with pytest.raises(RuntimeError, match="unexpected number"):
