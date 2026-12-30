@@ -54,12 +54,17 @@ class VectorStore(ABC):
         limit: int,
         filters: dict[str, Any] | None = None,
         query_text: str = "",
+        acl_groups: Sequence[str] | None = None,
     ) -> list[VectorSearchHit]:
         """Return the nearest chunks isolated to one tenant, ordered by similarity."""
 
     @abstractmethod
     def delete_document(self, tenant_id: str, doc_id: str) -> int:
         """Delete every chunk belonging to one document, returning removed chunk count."""
+
+    @abstractmethod
+    def export_tenant(self, tenant_id: str) -> list[VectorRecord]:
+        """Export every chunk belonging to one tenant for backup/restore."""
 
     @abstractmethod
     def health(self) -> dict[str, Any]:

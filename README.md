@@ -14,6 +14,9 @@
 - **企业文档解析**：`POST /v1/tenants/{tenant_id}/documents/file` 支持 base64 上传 HTML、DOCX、XLSX、PDF、TXT/Markdown，解析后进入统一分块、向量化与入库链路。
 - **真实模型适配**：内置 `OpenAICompatibleEmbedder`（`/embeddings`）、`HttpReranker`（`/rerank`）与 `OpenAICompatibleQueryRewriter`（`/chat/completions`）适配器，通过环境变量切换；默认仍保留离线 `HashingEmbedder` + `LexicalReranker` 用于 CI。
 - **离线评测**：提供 `poetry run milvus-ai-apps eval --dataset examples/eval_sample.json`，输出 Recall@k、MRR、nDCG@k 与平均/P95 延迟。
+- **权限与版本过滤**：入库可声明 `acl_group`（默认不写入，使用 ACL 检索时 `public` 或匹配组可见）与 `version`（写入 metadata `doc_version`）；检索请求支持 `acl_groups`、`doc_version` 及原有 metadata 精确过滤。
+- **异步入库任务**：`POST /v1/tenants/{tenant_id}/ingest-jobs`、`.../ingest-jobs/file` 返回 202 + `job_id`，`GET .../ingest-jobs/{job_id}` 查询状态与结果；当前为进程内线程池队列，生产需替换为持久化队列。
+- **备份恢复**：`GET /v1/tenants/{tenant_id}/export` 导出该租户全部 chunk（含向量与 metadata），`POST /v1/tenants/{tenant_id}/restore` 幂等恢复。
 - **工业可用性**：批量写入分片、结构化请求校验、请求 ID 与耗时日志、JSONL 审计日志、Prometheus 风格 `/metrics`、按租户固定窗口限流、`/healthz` 存活探针、`/readyz` 就绪探针、后端可插拔（Protocol/ABC）。
 - **离线可测**：内置确定性 `HashingEmbedder` 与 `InMemoryVectorStore`，CI 额外用 Milvus Lite 验证真实 `pymilvus` 链路（schema、index、upsert、search、delete、metadata filter）。
 - **Poetry 官方格式打包**：PEP 621 `[project]` + PEP 735 `[dependency-groups]` + `poetry-core` 构建后端，产出 sdist 与 wheel。
@@ -103,10 +106,22 @@ curl -X POST http://127.0.0.1:8000/v1/tenants/acme/documents/file \
 # 2.2 可选：开启查询改写（环境变量 query_rewrite_backend 非 none 时默认开启）与 MMR
 curl -X POST http://127.0.0.1:8000/v1/tenants/acme/search \
   -H 'Content-Type: application/json' \
-  -d '{"query": "如何报销差旅费", "top_k": 5, "query_rewrite": true}'
+  -d '{"query": "如何报销差旅费", "top_k": 5, "query_rewrite": true, "acl_groups": ["finance"], "doc_version": 2}'
+
+# 2.3 可选：异步入库任务与状态查询
+curl -X POST http://127.0.0.1:8000/v1/tenants/acme/ingest-jobs \
+  -H 'Content-Type: application/json' \
+  -d '{"documents":[{"doc_id":"async-1","content":"异步入库文本"}]}'
+curl http://127.0.0.1:8000/v1/tenants/acme/ingest-jobs/<job_id>
 
 # 3. 删除文档全部 chunk
 curl -X DELETE http://127.0.0.1:8000/v1/tenants/acme/documents/faq-001
+
+# 3.1 备份与恢复租户数据
+curl http://127.0.0.1:8000/v1/tenants/acme/export > backup.json
+curl -X POST http://127.0.0.1:8000/v1/tenants/acme/restore \
+  -H 'Content-Type: application/json' \
+  -d @<(python -c 'import json; print(json.dumps({"records": json.load(open("backup.json"))["records"]}))')
 
 # 4. 探针、指标
 curl http://127.0.0.1:8000/healthz
@@ -134,6 +149,8 @@ export MILVUS_APP_MILVUS_RRF_K=60
 export MILVUS_APP_MMR_LAMBDA=1.0                        # <1 时启用 MMR 去冗余
 export MILVUS_APP_RATE_LIMIT_REQUESTS_PER_MINUTE=0      # >0 时按租户限流
 export MILVUS_APP_AUDIT_LOG_PATH=                       # 非空时写 JSONL 审计日志
+export MILVUS_APP_JOB_MAX_WORKERS=2                     # 异步入库线程池大小
+export MILVUS_APP_JOB_HISTORY_LIMIT=1000                # 进程内任务记录上限
 ```
 
 也可以把上述变量写入项目根目录的 `.env`（已被 `.gitignore` 忽略，禁止提交真实密码），`pydantic-settings` 会自动加载。
@@ -203,6 +220,7 @@ poetry run milvus-ai-apps eval --dataset examples/eval_sample.json --tenant eval
 │   ├── embeddings.py            # Embedder 协议 / Hashing / OpenAI 兼容
 │   ├── evaluation.py            # Recall@k / MRR / nDCG@k 离线评测
 │   ├── http_json.py             # 模型 API JSON-over-HTTP 工具
+│   ├── jobs.py                  # 进程内异步入库任务队列
 │   ├── metrics.py               # Prometheus 风格请求计数与耗时
 │   ├── models.py                # 请求/响应模型
 │   ├── parsers.py               # HTML / DOCX / XLSX / PDF / TXT 解析

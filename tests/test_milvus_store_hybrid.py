@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from milvus_ai_apps.stores.milvus import MilvusVectorStore
+from milvus_ai_apps.stores.milvus import MilvusVectorStore, build_filter_expression
 
 
 class DenseOnlyClient:
@@ -103,3 +103,43 @@ def test_milvus_store_uses_hybrid_search_when_sparse_field_exists() -> None:
     assert hits[0].score == 1.0
     assert hits[1].score == 0.5
     assert client.search_calls == []
+
+
+def test_build_filter_expression_includes_acl_clause() -> None:
+    expression = build_filter_expression(
+        "acme", {"team": "finance"}, ["finance", "finance"]
+    )
+    assert expression == (
+        'tenant_id == "acme" and metadata["team"] == "finance" and '
+        '(metadata["acl_group"] == "finance" or metadata["acl_group"] == "public")'
+    )
+
+
+def test_milvus_export_tenant_returns_vector_records() -> None:
+    class ExportClient(DenseOnlyClient):
+        def query(self, **kwargs: Any) -> list[dict[str, Any]]:
+            self.query_kwargs = kwargs
+            return [
+                {
+                    "pk": "pk-1",
+                    "doc_id": "doc-1",
+                    "chunk_index": 0,
+                    "title": "T",
+                    "source": "s",
+                    "content": "hello",
+                    "content_sha256": "abc",
+                    "metadata": {"team": "hr"},
+                    "vector": [0.1] * 8,
+                }
+            ]
+
+    client = ExportClient()
+    store = MilvusVectorStore(
+        uri="http://unused", collection_name="c", dim=8, client=client
+    )
+    records = store.export_tenant("acme")
+    assert len(records) == 1
+    assert records[0].pk == "pk-1"
+    assert records[0].vector == [0.1] * 8
+    assert client.query_kwargs["filter"] == 'tenant_id == "acme"'
+    assert "vector" in client.query_kwargs["output_fields"]

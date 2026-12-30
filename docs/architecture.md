@@ -41,9 +41,12 @@
 4. 默认 `LexicalReranker` 对候选计算 `lexical_coverage_score`（英文词、中文单字/二元组覆盖比例），再按 `alpha * normalize(cosine) + (1-alpha) * lexical` 排序；可设置 `MILVUS_APP_RERANKER_BACKEND=http` 调用 `/rerank` 交叉编码器服务。
 5. 当 `MILVUS_APP_MMR_LAMBDA < 1` 时，对重排候选执行 MMR 多样性选择：优先保留向量相似度低、内容不重复的结果。
 
-### 2.5 文档解析、评测与可观测性
+### 2.5 文档解析、ACL/版本、异步任务与可观测性
 
 - `parsers.py` 支持 TXT/Markdown、HTML（stdlib `HTMLParser`，屏蔽 script/style）、DOCX（zip + XML 标题样式识别）、XLSX（zip + sharedStrings）、PDF（`pypdf` 提取文本）；`POST /v1/tenants/{tenant_id}/documents/file` 接收 base64 文件，解析为纯文本后进入统一分块与入库链路。OCR 与图片/复杂 PDF 版面还原尚未实现。
+- ACL 与版本：文档可带 `acl_group`（单组字符串，`public` 表示租户内公开）与 `version`，入库写入 metadata `acl_group` / `doc_version`；检索请求带 `acl_groups` 时生成 `metadata["acl_group"] == "public" or 组列表` 前置过滤，`doc_version` 生成版本精确过滤。当前是单 ACL 组模型，不是完整 RBAC/多组 ACL。
+- 异步入库：`POST .../ingest-jobs` 与 `.../ingest-jobs/file` 返回 202 + `job_id`，由进程内 `IngestJobManager` 线程池执行并支持 `GET .../ingest-jobs/{job_id}` 轮询状态/结果/错误；任务状态仅保存在进程内存，重启丢失，生产应替换为持久化队列。
+- 备份恢复：`GET .../export` 导出该租户所有 chunk（含向量与 metadata，单次上限 16384 chunk），`POST .../restore` 按主键幂等 upsert 恢复；不清空现有数据，需回滚到备份快照时应先清理/重建目标租户数据。
 - `evaluation.py` 提供冻结数据集加载、Recall@k、MRR、nDCG@k、平均/P95 延迟计算；CLI `milvus-ai-apps eval` 可对内存或真实 Milvus 后端运行。
 - 每个 HTTP 响应回写 `x-request-id`（可透传客户端值），并记录方法、路径、状态码、耗时；配置 `MILVUS_APP_AUDIT_LOG_PATH` 时写 JSONL 审计日志（时间、租户、路由、状态、耗时）。
 - `/metrics` 输出 Prometheus 文本格式的请求计数、累计耗时与计数；`MILVUS_APP_RATE_LIMIT_REQUESTS_PER_MINUTE > 0` 时按租户执行固定窗口限流，超限返回 429。
@@ -65,7 +68,7 @@
 - 真实 Embedding 模型推理建议独立服务化/批处理化，保持 `MILVUS_APP_EMBEDDING_DIM` 与模型一致。
 - 在网关层限制请求体大小、租户配额与并发；本服务已实现租户/文档 ID 校验、单请求文档数上限、按租户固定窗口限流与 JSONL 审计日志。
 - 多副本部署时 collection 创建有并发兜底，可安全横向扩容；无状态 API 可直接挂负载均衡。
-- 当前尚未实现的能力：完整 ACL/权限与版本化字段模型、异步任务队列与增量同步、版本化重建与别名切换、备份恢复、Milvus 3.x SINDI/StructArray/ColBERT/ColPali、OCR 解析、cross-encoder 真模型 CI 测评。
+- 当前尚未实现的能力：完整 RBAC/多组 ACL 与独立版本生命周期管理、持久化任务队列/断点续传、版本化 collection 重建与别名切换、备份快照回滚、Milvus 3.x SINDI/StructArray/ColBERT/ColPali、OCR 解析、cross-encoder 真模型 CI 测评。
 
 ## 4. CI 与本地边界
 

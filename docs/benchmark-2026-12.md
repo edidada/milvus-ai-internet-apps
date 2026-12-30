@@ -14,6 +14,7 @@
 - `MilvusVectorStore`：`tenant_id` partition key、幂等主键 upsert、AUTOINDEX/COSINE、用户名/密码鉴权、原生 BM25 稀疏 + 稠密 `hybrid_search`/RRF（旧 collection 自动回退稠密检索）
 - `OpenAICompatibleQueryRewriter` 查询改写/HyDE、多路召回 RRF 融合、`HttpReranker` 交叉编码器重排、MMR 去冗余、metadata 精确过滤
 - HTML / DOCX / XLSX / PDF 解析；JSONL 审计日志、Prometheus 风格 `/metrics`、按租户固定窗口限流、健康检查与请求 ID/耗时日志
+- 单组 ACL（`acl_group`/`acl_groups`）与文档版本过滤（`version`/`doc_version`）；进程内异步任务队列（提交/状态查询）；租户级 export/restore 备份恢复
 - `milvus-ai-apps eval` 离线评测（Recall@k、MRR、nDCG@k、P50/P95 延迟）与 Milvus Lite 集成测试
 
 ## 2. 与 2026-12 先进水平对标
@@ -50,12 +51,13 @@
 - Milvus 原生 BM25/稀疏 + 稠密向量 `hybrid_search` 与 RRF 融合；旧 collection 自动回退稠密检索
 - 查询改写/HyDE 适配器（OpenAI 兼容 `/chat/completions`），多路召回经 `rrf_merge` 融合
 - MMR 去冗余（`MILVUS_APP_MMR_LAMBDA < 1` 启用）；cross-encoder 重排通过 `HttpReranker` 接入
-- 权限/版本/时间等标量过滤继续使用 `filters`（metadata 精确匹配）；独立 ACL/版本化字段模型尚未实现
+- 权限/版本：`acl_group` 单组 ACL（`public` 租户内公开）+ `acl_groups` 查询过滤；`version` / `doc_version` 版本过滤；完整 RBAC/多组 ACL 尚未实现
+- 异步与备份：进程内线程池入库任务（提交/查询状态）、租户 export/restore 幂等备份恢复；持久化队列与快照回滚尚未实现
 
 ### 第三阶段：企业级工程与 Milvus 3.x 能力（部分落地，2026-12-30）
 
-- 已落地：TXT/MD、HTML、DOCX、XLSX、PDF 解析与 base64 上传接口；JSONL 审计日志；Prometheus 风格 `/metrics`；按租户固定窗口限流
-- 未实现：OCR、异步增量同步/任务队列、版本化重建与别名切换、备份恢复、Milvus 3.x SINDI/StructArray/ColBERT/ColPali 与服务端分面聚合
+- 已落地：TXT/MD、HTML、DOCX、XLSX、PDF 解析与 base64 上传接口；JSONL 审计日志；Prometheus 风格 `/metrics`；按租户固定窗口限流；异步入库任务；租户导出/恢复
+- 未实现：OCR、持久化增量同步/任务队列、版本化重建与别名切换、备份快照回滚、Milvus 3.x SINDI/StructArray/ColBERT/ColPali 与服务端分面聚合
 
 ## 5. 参考资料
 

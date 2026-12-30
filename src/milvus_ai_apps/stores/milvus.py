@@ -13,6 +13,8 @@ from milvus_ai_apps.stores.base import VectorRecord, VectorSearchHit, VectorStor
 _TENANT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 _DOC_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 _FILTER_KEY_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$")
+_ACL_GROUP_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
+_EXPORT_LIMIT = 16384
 _OUTPUT_FIELDS = [
     "pk",
     "doc_id",
@@ -46,15 +48,30 @@ def _filter_literal(value: Any) -> str:
 
 
 def build_filter_expression(
-    tenant_id: str, filters: dict[str, Any] | None = None
+    tenant_id: str,
+    filters: dict[str, Any] | None = None,
+    acl_groups: Sequence[str] | None = None,
 ) -> str:
-    """Build a Milvus boolean expression for tenant isolation and metadata equality."""
+    """Build a Milvus boolean expression for tenant, metadata and ACL filtering."""
 
     clauses = [f"tenant_id == {_json_quote(tenant_id)}"]
     for key, value in (filters or {}).items():
         if not isinstance(key, str) or not _FILTER_KEY_RE.fullmatch(key):
             raise ValueError(f"invalid filter key: {key!r}")
         clauses.append(f"metadata[{_json_quote(key)}] == {_filter_literal(value)}")
+    if acl_groups is not None:
+        groups: list[str] = []
+        for group in acl_groups:
+            if not isinstance(group, str) or not _ACL_GROUP_RE.fullmatch(group):
+                raise ValueError(f"invalid acl group: {group!r}")
+            if group not in groups:
+                groups.append(group)
+        if "public" not in groups:
+            groups.append("public")
+        acl_terms = [
+            f"metadata[\"acl_group\"] == {_json_quote(group)}" for group in groups
+        ]
+        clauses.append("(" + " or ".join(acl_terms) + ")")
     return " and ".join(clauses)
 
 
@@ -306,6 +323,7 @@ class MilvusVectorStore(VectorStore):
         limit: int,
         filters: dict[str, Any] | None = None,
         query_text: str = "",
+        acl_groups: Sequence[str] | None = None,
     ) -> list[VectorSearchHit]:
         if limit <= 0:
             return []
@@ -315,7 +333,7 @@ class MilvusVectorStore(VectorStore):
                 f"query vector dimension mismatch: expected {self.dim}, got {len(query_vector)}"
             )
         self.ensure_ready()
-        filter_expression = build_filter_expression(tenant_id, filters)
+        filter_expression = build_filter_expression(tenant_id, filters, acl_groups)
         client = self._get_client()
         if self.hybrid_search_enabled and self._bm25_available and query_text.strip():
             from pymilvus import AnnSearchRequest, RRFRanker
@@ -372,6 +390,57 @@ class MilvusVectorStore(VectorStore):
             # MilvusClient may return the deleted primary keys instead of a count.
             return len(result)
         return 0
+
+    def export_tenant(self, tenant_id: str) -> list[VectorRecord]:
+        _validate_identifier(tenant_id, _TENANT_RE, "tenant_id")
+        self.ensure_ready()
+        rows = self._get_client().query(
+            collection_name=self.collection_name,
+            filter=build_filter_expression(tenant_id),
+            output_fields=[
+                "pk",
+                "doc_id",
+                "chunk_index",
+                "title",
+                "source",
+                "content",
+                "content_sha256",
+                "metadata",
+                "vector",
+            ],
+            limit=_EXPORT_LIMIT,
+        )
+        if len(rows) >= _EXPORT_LIMIT:
+            raise RuntimeError(
+                f"tenant export exceeds {_EXPORT_LIMIT} chunks; "
+                "split or archive directly from Milvus"
+            )
+        records: list[VectorRecord] = []
+        for row in rows:
+            metadata = row.get("metadata", {})
+            if isinstance(metadata, str):
+                try:
+                    metadata = json.loads(metadata)
+                except json.JSONDecodeError:
+                    metadata = {}
+            if not isinstance(metadata, dict):
+                metadata = {}
+            vector = row.get("vector") or []
+            records.append(
+                VectorRecord(
+                    pk=str(row.get("pk", "")),
+                    tenant_id=tenant_id,
+                    doc_id=str(row.get("doc_id", "")),
+                    chunk_index=int(row.get("chunk_index", 0)),
+                    title=str(row.get("title", "")),
+                    source=str(row.get("source", "")),
+                    content=str(row.get("content", "")),
+                    content_sha256=str(row.get("content_sha256", "")),
+                    metadata=metadata,
+                    vector=[float(value) for value in vector],
+                )
+            )
+        return records
 
     def health(self) -> dict[str, Any]:
         try:

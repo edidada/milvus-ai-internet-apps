@@ -61,6 +61,8 @@ class Settings(BaseSettings):
     mmr_lambda: float = Field(default=1.0, ge=0.0, le=1.0)
     audit_log_path: str = ""
     rate_limit_requests_per_minute: int = Field(default=0, ge=0, le=1_000_000)
+    job_max_workers: int = Field(default=2, ge=1, le=32)
+    job_history_limit: int = Field(default=1000, ge=10, le=100_000)
     chunk_size: int = Field(default=800, ge=100, le=4000)
     chunk_overlap: int = Field(default=120, ge=0, le=2000)
     max_documents_per_request: int = Field(default=50, ge=1, le=500)

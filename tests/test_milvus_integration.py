@@ -54,6 +54,8 @@ def test_milvus_lite_end_to_end_api(tmp_path) -> None:
                     "source": "kb/faq.md",
                     "content": "Milvus 是向量数据库，用于向量相似性检索、RAG 知识库和智能客服。",
                     "metadata": {"lang": "zh", "team": "platform"},
+                    "acl_group": "platform",
+                    "version": 2,
                 },
                 {
                     "doc_id": "manual-hr",
@@ -61,6 +63,8 @@ def test_milvus_lite_end_to_end_api(tmp_path) -> None:
                     "source": "kb/hr.md",
                     "content": "员工出差后需要在财务系统提交发票并完成报销审批。",
                     "metadata": {"lang": "zh", "team": "hr"},
+                    "acl_group": "hr",
+                    "version": 1,
                 },
             ]
         }
@@ -76,7 +80,9 @@ def test_milvus_lite_end_to_end_api(tmp_path) -> None:
         hits = search.json()["hits"]
         assert hits
         assert hits[0]["doc_id"] == "faq-milvus"
-        assert hits[0]["metadata"] == {"lang": "zh", "team": "platform"}
+        assert hits[0]["metadata"]["team"] == "platform"
+        assert hits[0]["metadata"]["acl_group"] == "platform"
+        assert hits[0]["metadata"]["doc_version"] == 2
 
         filtered = client.post(
             "/v1/tenants/acme/search",
@@ -88,6 +94,36 @@ def test_milvus_lite_end_to_end_api(tmp_path) -> None:
         )
         assert filtered.status_code == 200, filtered.text
         assert [hit["doc_id"] for hit in filtered.json()["hits"]] == ["manual-hr"]
+
+        acl_filtered = client.post(
+            "/v1/tenants/acme/search",
+            json={
+                "query": "差旅报销发票审批",
+                "top_k": 2,
+                "acl_groups": ["hr"],
+            },
+        )
+        assert acl_filtered.status_code == 200, acl_filtered.text
+        assert [hit["doc_id"] for hit in acl_filtered.json()["hits"]] == ["manual-hr"]
+
+        versioned = client.post(
+            "/v1/tenants/acme/search",
+            json={
+                "query": "Milvus 向量相似性检索 知识库",
+                "top_k": 2,
+                "doc_version": 2,
+            },
+        )
+        assert versioned.status_code == 200, versioned.text
+        assert [hit["doc_id"] for hit in versioned.json()["hits"]] == ["faq-milvus"]
+
+        exported = client.get("/v1/tenants/acme/export")
+        assert exported.status_code == 200, exported.text
+        export_records = exported.json()["records"]
+        assert {record["doc_id"] for record in export_records} == {
+            "faq-milvus",
+            "manual-hr",
+        }
 
         isolated = client.post(
             "/v1/tenants/globex/search",
@@ -105,3 +141,15 @@ def test_milvus_lite_end_to_end_api(tmp_path) -> None:
         )
         assert after_delete.status_code == 200
         assert [hit["doc_id"] for hit in after_delete.json()["hits"]] == ["manual-hr"]
+
+        restored = client.post(
+            "/v1/tenants/acme/restore", json={"records": export_records}
+        )
+        assert restored.status_code == 200, restored.text
+        after_restore = client.post(
+            "/v1/tenants/acme/search", json={"query": "Milvus 知识库", "top_k": 2}
+        )
+        assert after_restore.status_code == 200, after_restore.text
+        assert "faq-milvus" in {
+            hit["doc_id"] for hit in after_restore.json()["hits"]
+        }

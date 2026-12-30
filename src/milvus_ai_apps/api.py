@@ -16,7 +16,7 @@ from threading import Lock
 from time import perf_counter
 from typing import Annotated
 
-from fastapi import FastAPI, Path, Request
+from fastapi import FastAPI, HTTPException, Path, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
 from milvus_ai_apps._version import __version__
@@ -25,13 +25,18 @@ from milvus_ai_apps.embeddings import Embedder
 from milvus_ai_apps.metrics import MetricsRegistry
 from milvus_ai_apps.models import (
     DOC_ID_PATTERN,
+    JOB_ID_PATTERN,
     TENANT_ID_PATTERN,
     DeleteResponse,
     DocumentIn,
+    ExportResponse,
     FileDocumentRequest,
     HealthResponse,
+    IngestJobResponse,
     IngestRequest,
     IngestResponse,
+    RestoreRequest,
+    RestoreResponse,
     SearchRequest,
     SearchResponse,
 )
@@ -64,6 +69,29 @@ TenantId = Annotated[
     str, Path(min_length=1, max_length=64, pattern=TENANT_ID_PATTERN)
 ]
 DocId = Annotated[str, Path(min_length=1, max_length=128, pattern=DOC_ID_PATTERN)]
+JobId = Annotated[str, Path(min_length=8, max_length=64, pattern=JOB_ID_PATTERN)]
+
+
+def _document_from_file_request(payload: FileDocumentRequest) -> DocumentIn:
+    try:
+        raw = base64.b64decode(payload.content_base64, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise InvalidRequestError("content_base64 is not valid base64") from exc
+    if not raw:
+        raise InvalidRequestError("uploaded file is empty")
+    try:
+        text = parse_document(payload.filename, raw)
+        return DocumentIn(
+            doc_id=payload.doc_id,
+            title=payload.title,
+            source=payload.source,
+            content=text,
+            metadata=payload.metadata,
+            acl_group=payload.acl_group,
+            version=payload.version,
+        )
+    except ValueError as exc:
+        raise InvalidRequestError(str(exc)) from exc
 
 
 def create_app(
@@ -199,24 +227,60 @@ def create_app(
         tags=["knowledge-base"],
     )
     def ingest_file(tenant_id: TenantId, payload: FileDocumentRequest) -> IngestResponse:
-        try:
-            raw = base64.b64decode(payload.content_base64, validate=True)
-        except (binascii.Error, ValueError) as exc:
-            raise InvalidRequestError("content_base64 is not valid base64") from exc
-        if not raw:
-            raise InvalidRequestError("uploaded file is empty")
-        try:
-            text = parse_document(payload.filename, raw)
-            document = DocumentIn(
-                doc_id=payload.doc_id,
-                title=payload.title,
-                source=payload.source,
-                content=text,
-                metadata=payload.metadata,
-            )
-        except ValueError as exc:
-            raise InvalidRequestError(str(exc)) from exc
+        document = _document_from_file_request(payload)
         return service.ingest_documents(tenant_id, [document])
+
+    @app.post(
+        "/v1/tenants/{tenant_id}/ingest-jobs",
+        response_model=IngestJobResponse,
+        status_code=202,
+        tags=["knowledge-base"],
+    )
+    def submit_ingest_job(
+        tenant_id: TenantId, payload: IngestRequest
+    ) -> IngestJobResponse:
+        return service.submit_ingest_job(tenant_id, payload.documents)
+
+    @app.post(
+        "/v1/tenants/{tenant_id}/ingest-jobs/file",
+        response_model=IngestJobResponse,
+        status_code=202,
+        tags=["knowledge-base"],
+    )
+    def submit_ingest_file_job(
+        tenant_id: TenantId, payload: FileDocumentRequest
+    ) -> IngestJobResponse:
+        document = _document_from_file_request(payload)
+        return service.submit_ingest_job(tenant_id, [document])
+
+    @app.get(
+        "/v1/tenants/{tenant_id}/ingest-jobs/{job_id}",
+        response_model=IngestJobResponse,
+        tags=["knowledge-base"],
+    )
+    def get_ingest_job(tenant_id: TenantId, job_id: JobId) -> IngestJobResponse:
+        snapshot = service.get_ingest_job(tenant_id, job_id)
+        if snapshot is None:
+            raise HTTPException(status_code=404, detail="ingest job not found")
+        return snapshot
+
+    @app.get(
+        "/v1/tenants/{tenant_id}/export",
+        response_model=ExportResponse,
+        tags=["knowledge-base"],
+    )
+    def export_tenant(tenant_id: TenantId) -> ExportResponse:
+        return service.export_tenant(tenant_id)
+
+    @app.post(
+        "/v1/tenants/{tenant_id}/restore",
+        response_model=RestoreResponse,
+        tags=["knowledge-base"],
+    )
+    def restore_tenant(
+        tenant_id: TenantId, payload: RestoreRequest
+    ) -> RestoreResponse:
+        return service.restore_tenant(tenant_id, payload)
 
     @app.post(
         "/v1/tenants/{tenant_id}/search",

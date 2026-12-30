@@ -33,9 +33,11 @@ class InMemoryVectorStore(VectorStore):
         limit: int,
         filters: dict[str, Any] | None = None,
         query_text: str = "",
+        acl_groups: Sequence[str] | None = None,
     ) -> list[VectorSearchHit]:
         if limit <= 0:
             return []
+        allowed_acl_groups = set(acl_groups) if acl_groups is not None else None
         with self._lock:
             candidates = [
                 record
@@ -44,6 +46,11 @@ class InMemoryVectorStore(VectorStore):
                 and all(
                     record.metadata.get(key) == value
                     for key, value in (filters or {}).items()
+                )
+                and (
+                    allowed_acl_groups is None
+                    or record.metadata.get("acl_group") in allowed_acl_groups
+                    or record.metadata.get("acl_group") == "public"
                 )
             ]
         scored = [
@@ -87,6 +94,25 @@ class InMemoryVectorStore(VectorStore):
                 "status": "ok",
                 "records": len(self._records),
             }
+
+    def export_tenant(self, tenant_id: str) -> list[VectorRecord]:
+        with self._lock:
+            return [
+                VectorRecord(
+                    pk=record.pk,
+                    tenant_id=record.tenant_id,
+                    doc_id=record.doc_id,
+                    chunk_index=record.chunk_index,
+                    title=record.title,
+                    source=record.source,
+                    content=record.content,
+                    content_sha256=record.content_sha256,
+                    metadata=dict(record.metadata),
+                    vector=list(record.vector),
+                )
+                for record in self._records.values()
+                if record.tenant_id == tenant_id
+            ]
 
     def clear(self) -> None:
         with self._lock:

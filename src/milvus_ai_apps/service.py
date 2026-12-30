@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 from collections.abc import Sequence
 from time import perf_counter
@@ -11,15 +12,21 @@ from milvus_ai_apps._version import __version__
 from milvus_ai_apps.chunking import TextChunk, TextChunker
 from milvus_ai_apps.config import Settings
 from milvus_ai_apps.embeddings import Embedder, HashingEmbedder, OpenAICompatibleEmbedder
+from milvus_ai_apps.jobs import IngestJobManager
 from milvus_ai_apps.models import (
     DOC_ID_PATTERN,
     FILTER_KEY_PATTERN,
     TENANT_ID_PATTERN,
     DeleteResponse,
     DocumentIn,
+    ExportRecord,
+    ExportResponse,
     HealthResponse,
     IngestedDocument,
+    IngestJobResponse,
     IngestResponse,
+    RestoreRequest,
+    RestoreResponse,
     SearchHitModel,
     SearchRequest,
     SearchResponse,
@@ -80,6 +87,15 @@ def _embedding_text(title: str, chunk: TextChunk) -> str:
     return "\n".join(context) + "\n" + chunk.content
 
 
+def _record_metadata(document: DocumentIn) -> dict[str, object]:
+    metadata: dict[str, object] = dict(document.metadata)
+    if document.acl_group is not None:
+        metadata["acl_group"] = document.acl_group
+    if document.version is not None:
+        metadata["doc_version"] = document.version
+    return metadata
+
+
 class KnowledgeBaseService:
     """Multi-tenant ingestion and hybrid retrieval facade."""
 
@@ -106,6 +122,10 @@ class KnowledgeBaseService:
         self.chunker = chunker or TextChunker(
             chunk_size=self.settings.chunk_size,
             chunk_overlap=self.settings.chunk_overlap,
+        )
+        self.jobs = IngestJobManager(
+            max_workers=self.settings.job_max_workers,
+            history_limit=self.settings.job_history_limit,
         )
 
     def _build_embedder(self) -> Embedder:
@@ -174,6 +194,7 @@ class KnowledgeBaseService:
         self.store.ensure_ready()
 
     def shutdown(self) -> None:
+        self.jobs.shutdown()
         self.store.close()
 
     def ingest_documents(
@@ -224,7 +245,7 @@ class KnowledgeBaseService:
                         source=document.source,
                         content=chunk.content,
                         content_sha256=content_sha,
-                        metadata=dict(document.metadata),
+                        metadata=_record_metadata(document),
                         vector=[float(value) for value in vector],
                     )
                 )
@@ -263,11 +284,19 @@ class KnowledgeBaseService:
         )
         candidate_k = max(candidate_k, top_k)
         alpha = request.alpha if request.alpha is not None else settings.default_alpha
-        if len(request.filters) > settings.max_filters:
+        filters = dict(request.filters)
+        if request.doc_version is not None:
+            existing_version = filters.get("doc_version")
+            if existing_version is not None and existing_version != request.doc_version:
+                raise InvalidRequestError(
+                    "doc_version conflicts with filters['doc_version']"
+                )
+            filters["doc_version"] = request.doc_version
+        if len(filters) > settings.max_filters:
             raise InvalidRequestError(
-                f"too many filters: {len(request.filters)} > {settings.max_filters}"
+                f"too many filters: {len(filters)} > {settings.max_filters}"
             )
-        for key in request.filters:
+        for key in filters:
             if not FILTER_KEY_PATTERN.fullmatch(key):
                 raise InvalidRequestError(f"invalid filter key: {key!r}")
 
@@ -298,8 +327,9 @@ class KnowledgeBaseService:
                     tenant_id,
                     query_vector,
                     limit=candidate_k,
-                    filters=request.filters or None,
+                    filters=filters or None,
                     query_text=query_text,
+                    acl_groups=request.acl_groups,
                 )
             )
         candidates = (
@@ -341,6 +371,88 @@ class KnowledgeBaseService:
             tenant_id=tenant_id,
             query=request.query,
             hits=hits,
+            took_ms=round((perf_counter() - started) * 1000.0, 3),
+        )
+
+    def submit_ingest_job(
+        self, tenant_id: str, documents: Sequence[DocumentIn]
+    ) -> IngestJobResponse:
+        validate_tenant_id(tenant_id)
+        if not documents:
+            raise InvalidRequestError("at least one document is required")
+        copied = [document.model_copy(deep=True) for document in documents]
+        return self.jobs.submit(
+            tenant_id, lambda: self.ingest_documents(tenant_id, copied)
+        )
+
+    def get_ingest_job(
+        self, tenant_id: str, job_id: str
+    ) -> IngestJobResponse | None:
+        validate_tenant_id(tenant_id)
+        return self.jobs.get(tenant_id, job_id)
+
+    def export_tenant(self, tenant_id: str) -> ExportResponse:
+        validate_tenant_id(tenant_id)
+        started = perf_counter()
+        records = self.store.export_tenant(tenant_id)
+        exported = [
+            ExportRecord(
+                pk=record.pk,
+                doc_id=record.doc_id,
+                chunk_index=record.chunk_index,
+                title=record.title,
+                source=record.source,
+                content=record.content,
+                content_sha256=record.content_sha256,
+                metadata=dict(record.metadata),
+                vector=list(record.vector),
+            )
+            for record in records
+        ]
+        return ExportResponse(
+            tenant_id=tenant_id,
+            records=exported,
+            total=len(exported),
+            took_ms=round((perf_counter() - started) * 1000.0, 3),
+        )
+
+    def restore_tenant(self, tenant_id: str, request: RestoreRequest) -> RestoreResponse:
+        validate_tenant_id(tenant_id)
+        started = perf_counter()
+        records: list[VectorRecord] = []
+        for item in request.records:
+            validate_doc_id(item.doc_id)
+            if item.chunk_index < 0:
+                raise InvalidRequestError("chunk_index must be non-negative")
+            if len(item.vector) != self.settings.embedding_dim:
+                raise InvalidRequestError(
+                    "restore vector dimension mismatch: "
+                    f"expected {self.settings.embedding_dim}, got {len(item.vector)}"
+                )
+            if any(not math.isfinite(value) for value in item.vector):
+                raise InvalidRequestError("restore vectors must contain finite numbers")
+            records.append(
+                VectorRecord(
+                    pk=item.pk,
+                    tenant_id=tenant_id,
+                    doc_id=item.doc_id,
+                    chunk_index=item.chunk_index,
+                    title=item.title,
+                    source=item.source,
+                    content=item.content,
+                    content_sha256=item.content_sha256,
+                    metadata=dict(item.metadata),
+                    vector=[float(value) for value in item.vector],
+                )
+            )
+        upserted = 0
+        batch_size = self.settings.upsert_batch_size
+        for offset in range(0, len(records), batch_size):
+            upserted += self.store.upsert(records[offset : offset + batch_size])
+        return RestoreResponse(
+            tenant_id=tenant_id,
+            records=len(records),
+            upserted=upserted,
             took_ms=round((perf_counter() - started) * 1000.0, 3),
         )
 
