@@ -25,13 +25,10 @@ def test_openai_compatible_embedder_sends_auth_and_orders_by_index() -> None:
         calls.append((url, headers, payload))
         assert payload["model"] == "embed-model"
         assert headers["Authorization"] == "Bearer secret-key"
-        inputs = payload["input"]
+        values = {"first": 1.0, "second": 2.0}
         entries = [
-            {
-                "index": i,
-                "embedding": [float(i + 1)] + [0.0] * 7,
-            }
-            for i in range(len(inputs))
+            {"index": i, "embedding": [values[text]] + [0.0] * 7}
+            for i, text in enumerate(payload["input"])
         ]
         return {"data": list(reversed(entries))}
 
