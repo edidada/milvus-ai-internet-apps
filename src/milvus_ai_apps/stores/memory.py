@@ -49,8 +49,7 @@ class InMemoryVectorStore(VectorStore):
                 )
                 and (
                     allowed_acl_groups is None
-                    or record.metadata.get("acl_group") in allowed_acl_groups
-                    or record.metadata.get("acl_group") == "public"
+                    or self._matches_acl(record, allowed_acl_groups)
                 )
             ]
         scored = [
@@ -76,12 +75,38 @@ class InMemoryVectorStore(VectorStore):
             for score, record in scored[:limit]
         ]
 
+    @staticmethod
+    def _matches_acl(
+        record: VectorRecord, allowed_acl_groups: set[str]
+    ) -> bool:
+        group = record.metadata.get("acl_group")
+        if isinstance(group, str) and (group in allowed_acl_groups or group == "public"):
+            return True
+        for index in range(8):
+            slot = record.metadata.get(f"acl_slot_{index}")
+            if isinstance(slot, str) and (
+                slot in allowed_acl_groups or slot == "public"
+            ):
+                return True
+        return False
+
     def delete_document(self, tenant_id: str, doc_id: str) -> int:
         with self._lock:
             stale_keys = [
                 pk
                 for pk, record in self._records.items()
                 if record.tenant_id == tenant_id and record.doc_id == doc_id
+            ]
+            for pk in stale_keys:
+                del self._records[pk]
+        return len(stale_keys)
+
+    def delete_tenant(self, tenant_id: str) -> int:
+        with self._lock:
+            stale_keys = [
+                pk
+                for pk, record in self._records.items()
+                if record.tenant_id == tenant_id
             ]
             for pk in stale_keys:
                 del self._records[pk]

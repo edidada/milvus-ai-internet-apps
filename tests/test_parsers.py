@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import io
 import zipfile
+from types import SimpleNamespace
 
 import pytest
 
+import milvus_ai_apps.parsers as parsers_module
 from milvus_ai_apps.parsers import parse_document
 
 DOCX_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -73,3 +75,25 @@ def test_parse_document_rejects_unsupported_and_empty(tmp_path) -> None:
         parse_document("empty.txt", b"   ")
     with pytest.raises(ValueError, match="invalid PDF"):
         parse_document("broken.pdf", b"not a pdf")
+
+
+def test_parse_image_ocr_invokes_tesseract(monkeypatch) -> None:
+    captured: dict[str, object] = {}
+
+    def fake_run(cmd, **kwargs):
+        captured["cmd"] = cmd
+        captured["kwargs"] = kwargs
+        return SimpleNamespace(returncode=0, stdout="识别文本\n", stderr="")
+
+    monkeypatch.setattr(parsers_module.shutil, "which", lambda name: "/usr/bin/tesseract")
+    monkeypatch.setattr(parsers_module.subprocess, "run", fake_run)
+    text = parse_document("scan.png", b"fake-image", ocr_lang="chi_sim+eng")
+    assert text == "识别文本"
+    assert captured["cmd"][0] == "/usr/bin/tesseract"
+    assert captured["cmd"][2:] == ["stdout", "-l", "chi_sim+eng"]
+
+
+def test_parse_image_ocr_requires_tesseract(monkeypatch) -> None:
+    monkeypatch.setattr(parsers_module.shutil, "which", lambda name: None)
+    with pytest.raises(ValueError, match="tesseract"):
+        parse_document("scan.jpg", b"fake-image")

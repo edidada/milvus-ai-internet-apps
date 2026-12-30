@@ -11,12 +11,12 @@
 - **混合检索**：新建 Milvus collection 时启用原生 BM25 稀疏向量 + 稠密向量 `hybrid_search` 与 RRF 融合；旧 collection 缺少 `sparse` 字段时自动回退纯稠密检索。检索层再根据查询词覆盖度做 lexical 重排，`alpha` 可调（1.0 纯向量、0.0 纯关键词）；支持 metadata 精确过滤与 `mmr_lambda` 去冗余。
 - **查询改写与 MMR**：支持请求级 `query_rewrite` 或环境变量启用 OpenAI 兼容查询改写/HyDE（多路查询分别召回后用 RRF 融合）；`mmr_lambda < 1` 时对候选执行 MMR 多样性选择。
 - **上下文分块**：识别 Markdown 标题层级生成章节路径，向量化输入自动拼接文档标题与章节上下文，展示与引用仍使用原始正文。
-- **企业文档解析**：`POST /v1/tenants/{tenant_id}/documents/file` 支持 base64 上传 HTML、DOCX、XLSX、PDF、TXT/Markdown，解析后进入统一分块、向量化与入库链路。
+- **企业文档解析**：`POST /v1/tenants/{tenant_id}/documents/file` 支持 base64 上传 HTML、DOCX、XLSX、PDF、TXT/Markdown 以及图片（PNG/JPG 等，需要系统安装 `tesseract` 与对应语言包，通过 `MILVUS_APP_OCR_LANG` 配置语言），解析后进入统一分块、向量化与入库链路。
 - **真实模型适配**：内置 `OpenAICompatibleEmbedder`（`/embeddings`）、`HttpReranker`（`/rerank`）与 `OpenAICompatibleQueryRewriter`（`/chat/completions`）适配器，通过环境变量切换；默认仍保留离线 `HashingEmbedder` + `LexicalReranker` 用于 CI。
 - **离线评测**：提供 `poetry run milvus-ai-apps eval --dataset examples/eval_sample.json`，输出 Recall@k、MRR、nDCG@k 与平均/P95 延迟。
-- **权限与版本过滤**：入库可声明 `acl_group`（默认不写入，使用 ACL 检索时 `public` 或匹配组可见）与 `version`（写入 metadata `doc_version`）；检索请求支持 `acl_groups`、`doc_version` 及原有 metadata 精确过滤。
-- **异步入库任务**：`POST /v1/tenants/{tenant_id}/ingest-jobs`、`.../ingest-jobs/file` 返回 202 + `job_id`，`GET .../ingest-jobs/{job_id}` 查询状态与结果；当前为进程内线程池队列，生产需替换为持久化队列。
-- **备份恢复**：`GET /v1/tenants/{tenant_id}/export` 导出该租户全部 chunk（含向量与 metadata），`POST /v1/tenants/{tenant_id}/restore` 幂等恢复。
+- **权限与版本过滤**：入库可声明 `acl_groups`（最多 8 组，兼容单值 `acl_group`，`public` 为租户内公开）与 `version`（写入 metadata `doc_version`）；检索请求支持 `acl_groups`、`doc_version` 及原有 metadata 精确过滤。
+- **异步入库任务**：`POST /v1/tenants/{tenant_id}/ingest-jobs`、`.../ingest-jobs/file` 返回 202 + `job_id`，`GET .../ingest-jobs/{job_id}` 查询状态与结果；配置 `MILVUS_APP_JOB_STORE_PATH` 时使用 SQLite 持久化队列并在重启后自动恢复 queued/running 任务。
+- **备份恢复**：`GET /v1/tenants/{tenant_id}/export` 导出租户全部 chunk（含向量与 metadata），`POST /v1/tenants/{tenant_id}/restore` 幂等恢复；`replace=true` 先将旧租户数据全部删除再恢复，支持备份快照回滚。
 - **工业可用性**：批量写入分片、结构化请求校验、请求 ID 与耗时日志、JSONL 审计日志、Prometheus 风格 `/metrics`、按租户固定窗口限流、`/healthz` 存活探针、`/readyz` 就绪探针、后端可插拔（Protocol/ABC）。
 - **离线可测**：内置确定性 `HashingEmbedder` 与 `InMemoryVectorStore`，CI 额外用 Milvus Lite 验证真实 `pymilvus` 链路（schema、index、upsert、search、delete、metadata filter）。
 - **Poetry 官方格式打包**：PEP 621 `[project]` + PEP 735 `[dependency-groups]` + `poetry-core` 构建后端，产出 sdist 与 wheel。
@@ -150,7 +150,9 @@ export MILVUS_APP_MMR_LAMBDA=1.0                        # <1 时启用 MMR 去�
 export MILVUS_APP_RATE_LIMIT_REQUESTS_PER_MINUTE=0      # >0 时按租户限流
 export MILVUS_APP_AUDIT_LOG_PATH=                       # 非空时写 JSONL 审计日志
 export MILVUS_APP_JOB_MAX_WORKERS=2                     # 异步入库线程池大小
-export MILVUS_APP_JOB_HISTORY_LIMIT=1000                # 进程内任务记录上限
+export MILVUS_APP_JOB_HISTORY_LIMIT=1000                # 任务记录上限
+export MILVUS_APP_JOB_STORE_PATH=                       # 非空时 SQLite 持久化任务并在重启后恢复
+export MILVUS_APP_OCR_LANG=eng                          # tesseract OCR 语言包，如 chi_sim+eng
 ```
 
 也可以把上述变量写入项目根目录的 `.env`（已被 `.gitignore` 忽略，禁止提交真实密码），`pydantic-settings` 会自动加载。

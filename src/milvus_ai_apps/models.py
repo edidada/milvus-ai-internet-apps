@@ -16,6 +16,17 @@ ACL_GROUP_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
 FILTER_KEY_PATTERN = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$")
 
 
+def _validate_acl_group_list(value: list[str] | None) -> list[str] | None:
+    if value is None:
+        return value
+    for group in value:
+        if not re.fullmatch(ACL_GROUP_PATTERN, group):
+            raise ValueError(
+                "acl group must match ^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+            )
+    return value
+
+
 class DocumentIn(BaseModel):
     """One source document submitted for ingestion."""
 
@@ -29,7 +40,13 @@ class DocumentIn(BaseModel):
     acl_group: str | None = Field(
         default=None, max_length=128, pattern=ACL_GROUP_PATTERN
     )
+    acl_groups: list[str] | None = Field(default=None, max_length=8)
     version: int | None = Field(default=None, ge=1)
+
+    @field_validator("acl_groups")
+    @classmethod
+    def _validate_acl_groups(cls, value: list[str] | None) -> list[str] | None:
+        return _validate_acl_group_list(value)
 
     @field_validator("content")
     @classmethod
@@ -62,7 +79,13 @@ class FileDocumentRequest(BaseModel):
     acl_group: str | None = Field(
         default=None, max_length=128, pattern=ACL_GROUP_PATTERN
     )
+    acl_groups: list[str] | None = Field(default=None, max_length=8)
     version: int | None = Field(default=None, ge=1)
+
+    @field_validator("acl_groups")
+    @classmethod
+    def _validate_acl_groups(cls, value: list[str] | None) -> list[str] | None:
+        return _validate_acl_group_list(value)
 
     @field_validator("metadata")
     @classmethod
@@ -89,7 +112,7 @@ class SearchRequest(BaseModel):
     alpha: float | None = Field(default=None, ge=0.0, le=1.0)
     filters: dict[str, str | int | float | bool] = Field(default_factory=dict, max_length=32)
     query_rewrite: bool | None = None
-    acl_groups: list[str] | None = Field(default=None, min_length=1, max_length=32)
+    acl_groups: list[str] | None = Field(default=None, min_length=1, max_length=16)
     doc_version: int | None = Field(default=None, ge=1)
 
     @field_validator("query")
@@ -115,15 +138,8 @@ class SearchRequest(BaseModel):
 
     @field_validator("acl_groups")
     @classmethod
-    def _validate_acl_groups(cls, value: list[str] | None) -> list[str] | None:
-        if value is None:
-            return value
-        for group in value:
-            if not re.fullmatch(ACL_GROUP_PATTERN, group):
-                raise ValueError(
-                    "acl group must match ^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
-                )
-        return value
+    def _validate_search_acl_groups(cls, value: list[str] | None) -> list[str] | None:
+        return _validate_acl_group_list(value)
 
 
 class IngestedDocument(BaseModel):
@@ -218,10 +234,12 @@ class RestoreRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     records: list[ExportRecord] = Field(min_length=1, max_length=1000)
+    replace: bool = False
 
 
 class RestoreResponse(BaseModel):
     tenant_id: str
     records: int
     upserted: int
+    removed: int = 0
     took_ms: float

@@ -63,6 +63,8 @@ class Settings(BaseSettings):
     rate_limit_requests_per_minute: int = Field(default=0, ge=0, le=1_000_000)
     job_max_workers: int = Field(default=2, ge=1, le=32)
     job_history_limit: int = Field(default=1000, ge=10, le=100_000)
+    job_store_path: str = ""
+    ocr_lang: str = Field(default="eng", max_length=64)
     chunk_size: int = Field(default=800, ge=100, le=4000)
     chunk_overlap: int = Field(default=120, ge=0, le=2000)
     max_documents_per_request: int = Field(default=50, ge=1, le=500)

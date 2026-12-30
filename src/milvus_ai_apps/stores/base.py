@@ -63,6 +63,10 @@ class VectorStore(ABC):
         """Delete every chunk belonging to one document, returning removed chunk count."""
 
     @abstractmethod
+    def delete_tenant(self, tenant_id: str) -> int:
+        """Delete every chunk belonging to one tenant, returning removed chunk count."""
+
+    @abstractmethod
     def export_tenant(self, tenant_id: str) -> list[VectorRecord]:
         """Export every chunk belonging to one tenant for backup/restore."""
 

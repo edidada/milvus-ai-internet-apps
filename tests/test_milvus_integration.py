@@ -143,9 +143,11 @@ def test_milvus_lite_end_to_end_api(tmp_path) -> None:
         assert [hit["doc_id"] for hit in after_delete.json()["hits"]] == ["manual-hr"]
 
         restored = client.post(
-            "/v1/tenants/acme/restore", json={"records": export_records}
+            "/v1/tenants/acme/restore",
+            json={"records": export_records, "replace": True},
         )
         assert restored.status_code == 200, restored.text
+        assert restored.json()["removed"] == 1
         after_restore = client.post(
             "/v1/tenants/acme/search", json={"query": "Milvus 知识库", "top_k": 2}
         )

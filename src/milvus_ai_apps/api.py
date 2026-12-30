@@ -72,7 +72,9 @@ DocId = Annotated[str, Path(min_length=1, max_length=128, pattern=DOC_ID_PATTERN
 JobId = Annotated[str, Path(min_length=8, max_length=64, pattern=JOB_ID_PATTERN)]
 
 
-def _document_from_file_request(payload: FileDocumentRequest) -> DocumentIn:
+def _document_from_file_request(
+    payload: FileDocumentRequest, *, ocr_lang: str = "eng"
+) -> DocumentIn:
     try:
         raw = base64.b64decode(payload.content_base64, validate=True)
     except (binascii.Error, ValueError) as exc:
@@ -80,7 +82,7 @@ def _document_from_file_request(payload: FileDocumentRequest) -> DocumentIn:
     if not raw:
         raise InvalidRequestError("uploaded file is empty")
     try:
-        text = parse_document(payload.filename, raw)
+        text = parse_document(payload.filename, raw, ocr_lang=ocr_lang)
         return DocumentIn(
             doc_id=payload.doc_id,
             title=payload.title,
@@ -88,6 +90,7 @@ def _document_from_file_request(payload: FileDocumentRequest) -> DocumentIn:
             content=text,
             metadata=payload.metadata,
             acl_group=payload.acl_group,
+            acl_groups=payload.acl_groups,
             version=payload.version,
         )
     except ValueError as exc:
@@ -227,7 +230,7 @@ def create_app(
         tags=["knowledge-base"],
     )
     def ingest_file(tenant_id: TenantId, payload: FileDocumentRequest) -> IngestResponse:
-        document = _document_from_file_request(payload)
+        document = _document_from_file_request(payload, ocr_lang=settings.ocr_lang)
         return service.ingest_documents(tenant_id, [document])
 
     @app.post(
@@ -250,7 +253,7 @@ def create_app(
     def submit_ingest_file_job(
         tenant_id: TenantId, payload: FileDocumentRequest
     ) -> IngestJobResponse:
-        document = _document_from_file_request(payload)
+        document = _document_from_file_request(payload, ocr_lang=settings.ocr_lang)
         return service.submit_ingest_job(tenant_id, [document])
 
     @app.get(

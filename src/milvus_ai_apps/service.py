@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import re
 from collections.abc import Sequence
@@ -52,6 +53,7 @@ from milvus_ai_apps.stores import (
 
 _TENANT_RE = re.compile(TENANT_ID_PATTERN)
 _DOC_RE = re.compile(DOC_ID_PATTERN)
+_ACL_SLOT_COUNT = 8
 
 
 class InvalidRequestError(ValueError):
@@ -87,10 +89,30 @@ def _embedding_text(title: str, chunk: TextChunk) -> str:
     return "\n".join(context) + "\n" + chunk.content
 
 
+def _effective_acl_groups(document: DocumentIn) -> list[str]:
+    groups: list[str] = []
+    candidates: list[str] = []
+    if document.acl_group is not None:
+        candidates.append(document.acl_group)
+    if document.acl_groups:
+        candidates.extend(document.acl_groups)
+    for group in candidates:
+        if group not in groups:
+            groups.append(group)
+    if len(groups) > _ACL_SLOT_COUNT:
+        raise InvalidRequestError(
+            f"too many acl groups: {len(groups)} > {_ACL_SLOT_COUNT}"
+        )
+    return groups
+
+
 def _record_metadata(document: DocumentIn) -> dict[str, object]:
     metadata: dict[str, object] = dict(document.metadata)
-    if document.acl_group is not None:
-        metadata["acl_group"] = document.acl_group
+    groups = _effective_acl_groups(document)
+    if groups:
+        metadata["acl_group"] = groups[0]
+        for index, group in enumerate(groups):
+            metadata[f"acl_slot_{index}"] = group
     if document.version is not None:
         metadata["doc_version"] = document.version
     return metadata
@@ -124,8 +146,10 @@ class KnowledgeBaseService:
             chunk_overlap=self.settings.chunk_overlap,
         )
         self.jobs = IngestJobManager(
+            runner=self._run_ingest_job,
             max_workers=self.settings.job_max_workers,
             history_limit=self.settings.job_history_limit,
+            db_path=self.settings.job_store_path,
         )
 
     def _build_embedder(self) -> Embedder:
@@ -192,6 +216,7 @@ class KnowledgeBaseService:
 
     def startup(self) -> None:
         self.store.ensure_ready()
+        self.jobs.recover()
 
     def shutdown(self) -> None:
         self.jobs.shutdown()
@@ -374,16 +399,23 @@ class KnowledgeBaseService:
             took_ms=round((perf_counter() - started) * 1000.0, 3),
         )
 
+    def _run_ingest_job(self, tenant_id: str, payload_json: str) -> IngestResponse:
+        documents = [
+            DocumentIn.model_validate(item) for item in json.loads(payload_json)
+        ]
+        return self.ingest_documents(tenant_id, documents)
+
     def submit_ingest_job(
         self, tenant_id: str, documents: Sequence[DocumentIn]
     ) -> IngestJobResponse:
         validate_tenant_id(tenant_id)
         if not documents:
             raise InvalidRequestError("at least one document is required")
-        copied = [document.model_copy(deep=True) for document in documents]
-        return self.jobs.submit(
-            tenant_id, lambda: self.ingest_documents(tenant_id, copied)
+        payload_json = json.dumps(
+            [document.model_dump(mode="json") for document in documents],
+            ensure_ascii=False,
         )
+        return self.jobs.submit(tenant_id, payload_json)
 
     def get_ingest_job(
         self, tenant_id: str, job_id: str
@@ -446,6 +478,9 @@ class KnowledgeBaseService:
                 )
             )
         upserted = 0
+        removed = 0
+        if request.replace:
+            removed = self.store.delete_tenant(tenant_id)
         batch_size = self.settings.upsert_batch_size
         for offset in range(0, len(records), batch_size):
             upserted += self.store.upsert(records[offset : offset + batch_size])
@@ -453,6 +488,7 @@ class KnowledgeBaseService:
             tenant_id=tenant_id,
             records=len(records),
             upserted=upserted,
+            removed=removed,
             took_ms=round((perf_counter() - started) * 1000.0, 3),
         )
 

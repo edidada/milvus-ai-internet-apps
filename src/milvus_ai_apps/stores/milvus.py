@@ -14,6 +14,7 @@ _TENANT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 _DOC_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 _FILTER_KEY_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$")
 _ACL_GROUP_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
+_ACL_SLOT_COUNT = 8
 _EXPORT_LIMIT = 16384
 _OUTPUT_FIELDS = [
     "pk",
@@ -68,8 +69,13 @@ def build_filter_expression(
                 groups.append(group)
         if "public" not in groups:
             groups.append("public")
+        fields = ["acl_group"] + [
+            f"acl_slot_{index}" for index in range(_ACL_SLOT_COUNT)
+        ]
         acl_terms = [
-            f"metadata[\"acl_group\"] == {_json_quote(group)}" for group in groups
+            f"metadata[{_json_quote(field)}] == {_json_quote(group)}"
+            for field in fields
+            for group in groups
         ]
         clauses.append("(" + " or ".join(acl_terms) + ")")
     return " and ".join(clauses)
@@ -374,14 +380,8 @@ class MilvusVectorStore(VectorStore):
         hits = results[0] if results else []
         return self._parse_hits(hits)
 
-    def delete_document(self, tenant_id: str, doc_id: str) -> int:
-        _validate_identifier(tenant_id, _TENANT_RE, "tenant_id")
-        _validate_identifier(doc_id, _DOC_RE, "doc_id")
-        self.ensure_ready()
-        result = self._get_client().delete(
-            collection_name=self.collection_name,
-            filter=f'tenant_id == "{tenant_id}" and doc_id == "{doc_id}"',
-        )
+    @staticmethod
+    def _parse_delete_count(result: Any) -> int:
         if isinstance(result, dict):
             for key in ("delete_count", "deleted_count"):
                 if key in result:
@@ -390,6 +390,25 @@ class MilvusVectorStore(VectorStore):
             # MilvusClient may return the deleted primary keys instead of a count.
             return len(result)
         return 0
+
+    def delete_document(self, tenant_id: str, doc_id: str) -> int:
+        _validate_identifier(tenant_id, _TENANT_RE, "tenant_id")
+        _validate_identifier(doc_id, _DOC_RE, "doc_id")
+        self.ensure_ready()
+        result = self._get_client().delete(
+            collection_name=self.collection_name,
+            filter=f'tenant_id == "{tenant_id}" and doc_id == "{doc_id}"',
+        )
+        return self._parse_delete_count(result)
+
+    def delete_tenant(self, tenant_id: str) -> int:
+        _validate_identifier(tenant_id, _TENANT_RE, "tenant_id")
+        self.ensure_ready()
+        result = self._get_client().delete(
+            collection_name=self.collection_name,
+            filter=build_filter_expression(tenant_id),
+        )
+        return self._parse_delete_count(result)
 
     def export_tenant(self, tenant_id: str) -> list[VectorRecord]:
         _validate_identifier(tenant_id, _TENANT_RE, "tenant_id")

@@ -109,10 +109,13 @@ def test_build_filter_expression_includes_acl_clause() -> None:
     expression = build_filter_expression(
         "acme", {"team": "finance"}, ["finance", "finance"]
     )
-    assert expression == (
-        'tenant_id == "acme" and metadata["team"] == "finance" and '
-        '(metadata["acl_group"] == "finance" or metadata["acl_group"] == "public")'
+    assert expression.startswith(
+        'tenant_id == "acme" and metadata["team"] == "finance" and ('
     )
+    assert 'metadata["acl_group"] == "finance"' in expression
+    assert 'metadata["acl_slot_0"] == "public"' in expression
+    assert expression.count('== "finance"') == 10
+    assert expression.count('== "public"') == 9
 
 
 def test_milvus_export_tenant_returns_vector_records() -> None:

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import base64
+import json
+import sqlite3
 import time
 
 from fastapi.testclient import TestClient
@@ -112,6 +114,43 @@ def test_async_file_ingest_job_and_failed_job_status() -> None:
         assert "too many documents" in failed_job["error"]
 
 
+def test_durable_job_recovery_from_sqlite(tmp_path) -> None:
+    db_path = tmp_path / "jobs.sqlite"
+    settings = _settings(job_store_path=str(db_path))
+    bootstrap = create_app(settings)
+    bootstrap.state.service.shutdown()
+
+    job_id = "recovered-job-01"
+    payload = json.dumps(
+        [
+            {
+                "doc_id": "recovered-1",
+                "title": "恢复任务",
+                "content": "服务重启后恢复异步入库任务。",
+            }
+        ],
+        ensure_ascii=False,
+    )
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO ingest_jobs (
+                job_id, tenant_id, status, created_at, payload_json
+            ) VALUES (?, ?, ?, ?, ?)
+            """,
+            (job_id, "acme", "queued", "2026-12-30T00:00:00+00:00", payload),
+        )
+
+    with TestClient(create_app(settings)) as client:
+        finished = _wait_job(client, "acme", job_id)
+        assert finished["status"] == "succeeded", finished
+        search = client.post(
+            "/v1/tenants/acme/search", json={"query": "重启恢复异步入库"}
+        )
+        assert search.status_code == 200, search.text
+        assert search.json()["hits"][0]["doc_id"] == "recovered-1"
+
+
 def test_export_restore_roundtrip_and_validation() -> None:
     with TestClient(create_app(_settings())) as client:
         ingest = client.post(
@@ -138,16 +177,35 @@ def test_export_restore_roundtrip_and_validation() -> None:
         assert len(record["vector"]) == 128
 
         assert client.delete("/v1/tenants/acme/documents/backup-1").status_code == 200
+        extra = client.post(
+            "/v1/tenants/acme/documents",
+            json={
+                "documents": [
+                    {"doc_id": "extra-after-backup", "content": "备份之后新增的文档。"}
+                ]
+            },
+        )
+        assert extra.status_code == 201, extra.text
+
         restored = client.post(
-            "/v1/tenants/acme/restore", json={"records": payload["records"]}
+            "/v1/tenants/acme/restore",
+            json={"records": payload["records"], "replace": True},
         )
         assert restored.status_code == 200, restored.text
         assert restored.json()["upserted"] == 1
+        assert restored.json()["removed"] == 1
         search = client.post(
             "/v1/tenants/acme/search", json={"query": "备份恢复导出向量"}
         )
         assert search.status_code == 200, search.text
         assert search.json()["hits"][0]["doc_id"] == "backup-1"
+        extra_search = client.post(
+            "/v1/tenants/acme/search", json={"query": "备份之后新增文档"}
+        )
+        assert all(
+            hit["doc_id"] != "extra-after-backup"
+            for hit in extra_search.json()["hits"]
+        )
 
         bad = dict(record)
         bad["vector"] = [0.1, 0.2]
@@ -161,7 +219,7 @@ def test_acl_and_document_version_filters() -> None:
             {
                 "doc_id": "finance-doc",
                 "content": "财务报销流程与发票要求。",
-                "acl_group": "finance",
+                "acl_groups": ["finance", "audit"],
                 "version": 2,
             },
             {
@@ -191,6 +249,16 @@ def test_acl_and_document_version_filters() -> None:
             hit["metadata"]["acl_group"] in {"finance", "public"}
             for hit in finance.json()["hits"]
         )
+
+        audit = client.post(
+            "/v1/tenants/acme/search",
+            json={"query": "报销", "top_k": 5, "acl_groups": ["audit"]},
+        )
+        assert audit.status_code == 200, audit.text
+        assert {hit["doc_id"] for hit in audit.json()["hits"]} == {
+            "finance-doc",
+            "public-doc",
+        }
 
         versioned = client.post(
             "/v1/tenants/acme/search",

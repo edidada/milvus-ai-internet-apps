@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import io
 import re
+import shutil
+import subprocess
+import tempfile
 import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
@@ -14,6 +17,7 @@ _DOCX_NS = {
 }
 _XLSX_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 _BLANK_LINES_RE = re.compile(r"\n{3,}")
+_OCR_SUFFIXES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"}
 
 
 def _decode_text(data: bytes) -> str:
@@ -201,7 +205,36 @@ def _parse_pdf(data: bytes) -> str:
     return "\n\n".join(pages)
 
 
-def parse_document(filename: str, data: bytes) -> str:
+def _parse_image_ocr(data: bytes, ocr_lang: str, suffix: str) -> str:
+    executable = shutil.which("tesseract")
+    if not executable:
+        raise ValueError("image OCR requires the tesseract executable")
+    temp_path = ""
+    try:
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as handle:
+            handle.write(data)
+            temp_path = handle.name
+        try:
+            completed = subprocess.run(
+                [executable, temp_path, "stdout", "-l", ocr_lang],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise ValueError(f"OCR failed: {exc}") from exc
+        finally:
+            Path(temp_path).unlink(missing_ok=True)
+    except OSError as exc:
+        raise ValueError(f"OCR failed to prepare temporary file: {exc}") from exc
+    if completed.returncode != 0:
+        detail = completed.stderr.strip() or f"exit code {completed.returncode}"
+        raise ValueError(f"OCR failed: {detail}")
+    return completed.stdout.strip()
+
+
+def parse_document(filename: str, data: bytes, *, ocr_lang: str = "eng") -> str:
     """Extract text from a document file based on its extension."""
 
     suffix = Path(filename).suffix.lower()
@@ -215,6 +248,8 @@ def parse_document(filename: str, data: bytes) -> str:
         text = _parse_xlsx(data)
     elif suffix == ".pdf":
         text = _parse_pdf(data)
+    elif suffix in _OCR_SUFFIXES:
+        text = _parse_image_ocr(data, ocr_lang, suffix)
     else:
         raise ValueError(f"unsupported document type: {suffix or 'unknown'}")
     if not text.strip():
