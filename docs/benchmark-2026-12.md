@@ -35,12 +35,13 @@
 
 ## 4. 分阶段落地路线
 
-### 第一阶段：先补齐可度量的最小增强（本次落地）
+### 第一阶段：先补齐可度量的最小增强（已落地，2026-12-30）
 
 - 建立离线评测模块与 CLI：支持冻结数据集、Recall@k、MRR、nDCG@k、平均/P95 延迟输出
 - Contextual Chunking：识别 Markdown 标题层级生成章节路径，将标题/章节上下文拼入向量化输入，同时保留原始正文用于展示与引用
 - 可插拔真实 Embedding 适配器（OpenAI-compatible `/embeddings`）与 HTTP Reranker 适配器（`/rerank`），默认仍保留离线哈希/词面基线用于 CI
 - 搜索增加 metadata 精确过滤（内存与 Milvus 后端一致实现），并加入 API 校验
+- 验证：GitHub Actions Run `52651869007` 全部通过（32 个单测 × Python 3.12/3.13 + 1 个 Milvus Lite 集成测试，含 metadata 过滤）
 
 ### 第二阶段：检索质量升级
 
