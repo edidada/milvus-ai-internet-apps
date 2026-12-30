@@ -1,8 +1,10 @@
 import pytest
 
 from milvus_ai_apps.config import Settings
+from milvus_ai_apps.embeddings import HashingEmbedder
 from milvus_ai_apps.models import DocumentIn, SearchRequest
 from milvus_ai_apps.service import InvalidRequestError, KnowledgeBaseService
+from milvus_ai_apps.stores.milvus import build_filter_expression
 
 
 def _service(**overrides) -> KnowledgeBaseService:
@@ -110,3 +112,80 @@ def test_delete_document_and_validation_errors() -> None:
     health = service.health()
     assert health.status == "ok"
     assert health.details["backend"] == "memory"
+
+
+def test_metadata_filters_are_applied_before_ranking() -> None:
+    service = _service()
+    service.ingest_documents(
+        "acme",
+        [
+            DocumentIn(
+                doc_id="faq-1",
+                content="Milvus 向量检索",
+                metadata={"category": "faq", "lang": "zh"},
+            ),
+            DocumentIn(
+                doc_id="hr-1",
+                content="员工报销流程",
+                metadata={"category": "hr", "lang": "zh"},
+            ),
+        ],
+    )
+    filtered = service.search(
+        "acme", SearchRequest(query="向量检索", top_k=2, filters={"category": "hr"})
+    )
+    assert [hit.doc_id for hit in filtered.hits] == ["hr-1"]
+
+    no_match = service.search(
+        "acme", SearchRequest(query="向量检索", filters={"lang": "en"})
+    )
+    assert no_match.hits == []
+
+
+def test_contextual_chunk_text_is_used_for_embedding() -> None:
+    class RecordingEmbedder:
+        dim = 256
+
+        def __init__(self) -> None:
+            self.base = HashingEmbedder(dim=256)
+            self.document_inputs: list[str] = []
+
+        def embed_documents(self, texts):
+            self.document_inputs.extend(texts)
+            return self.base.embed_documents(texts)
+
+        def embed_query(self, text):
+            return self.base.embed_query(text)
+
+    embedder = RecordingEmbedder()
+    service = KnowledgeBaseService(
+        Settings(store_backend="memory", embedding_dim=256, chunk_size=100, chunk_overlap=0),
+        embedder=embedder,
+    )
+    service.ingest_documents(
+        "acme",
+        [
+            DocumentIn(
+                doc_id="policy-1",
+                title="差旅制度",
+                content="# 报销\n提交发票并完成审批。",
+            )
+        ],
+    )
+    assert len(embedder.document_inputs) == 1
+    assert "文档：差旅制度" in embedder.document_inputs[0]
+    assert "章节：报销" in embedder.document_inputs[0]
+    assert "提交发票" in embedder.document_inputs[0]
+
+
+def test_build_filter_expression_escapes_values() -> None:
+    expression = build_filter_expression(
+        "acme",
+        {"lang": "zh", "version": 2, "enabled": True, "note": 'a"b\\c'},
+    )
+    assert expression == (
+        'tenant_id == "acme" and metadata["lang"] == "zh" and metadata["version"] == 2 '
+        'and metadata["enabled"] == true and metadata["note"] == "a\\"b\\\\c"'
+    )
+    with pytest.raises(ValueError, match="invalid filter key"):
+        build_filter_expression("acme", {"bad key": "x"})

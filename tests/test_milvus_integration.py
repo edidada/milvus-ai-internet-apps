@@ -78,6 +78,17 @@ def test_milvus_lite_end_to_end_api(tmp_path) -> None:
         assert hits[0]["doc_id"] == "faq-milvus"
         assert hits[0]["metadata"] == {"lang": "zh", "team": "platform"}
 
+        filtered = client.post(
+            "/v1/tenants/acme/search",
+            json={
+                "query": "差旅报销发票审批",
+                "top_k": 2,
+                "filters": {"team": "hr"},
+            },
+        )
+        assert filtered.status_code == 200, filtered.text
+        assert [hit["doc_id"] for hit in filtered.json()["hits"]] == ["manual-hr"]
+
         isolated = client.post(
             "/v1/tenants/globex/search",
             json={"query": "Milvus 向量相似性检索 知识库", "top_k": 2},

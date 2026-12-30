@@ -28,20 +28,22 @@
 
 ### 2.3 分块与向量化
 
-- `TextChunker` 按空行分段、按中英文句末标点断句，再贪心拼装到 `chunk_size`；块间保留 `chunk_overlap` 字符重叠；单句超长时按步长 `chunk_size - chunk_overlap` 硬切。
+- `TextChunker` 识别 Markdown 标题层级并生成章节路径（如 `总则 > 报销`）；按空行分段、按中英文句末标点断句，再贪心拼装到 `chunk_size`；块间保留 `chunk_overlap` 字符重叠；单句超长时按步长 `chunk_size - chunk_overlap` 硬切。
+- 向量化前由 `_embedding_text` 拼接文档标题与章节路径作为上下文（Contextual Chunks），存储的 `content` 仍保留原始正文，避免污染引用展示。
 - 默认 `HashingEmbedder` 使用 BLAKE2b 对英文词、中文单字与二元组做带符号特征哈希并 L2 归一化，完全离线、确定性、无外部模型依赖，适合冒烟与 CI。
-- 生产可注入任意实现 `Embedder` 协议的模型适配器（BGE、OpenAI 兼容接口等），只需保证 `dim` 与 collection 一致。切换 embedding 模型或维度时应重建 collection 并重新入库。
+- 生产可设置 `MILVUS_APP_EMBEDDER_BACKEND=openai_compatible` 接入 `/embeddings` 语义模型（OpenAI、vLLM、TEI 网关等），或注入任意实现 `Embedder` 协议的适配器。切换 embedding 模型或维度时应重建 collection 并重新入库。
 
-### 2.4 混合检索
+### 2.4 混合检索与重排
 
-1. 用同一 Embedder 生成查询向量，向 Milvus 取 `candidate_k` 个候选（默认 20）。
-2. 对每个候选计算 `lexical_coverage_score`：查询 token（英文词、中文单字/二元组）被正文/标题覆盖的加权比例，二元组权重更高，标题同时命中略有加成。
-3. `score = alpha * normalize(cosine) + (1 - alpha) * lexical`，按 `top_k` 截断；`alpha` 默认 0.7。
+1. 用同一 Embedder 生成查询向量，向 Milvus 取 `candidate_k` 个候选（默认 20）；请求可带 `filters`（metadata 精确匹配，最多 `MILVUS_APP_MAX_FILTERS` 个键），Milvus 侧编译为 `metadata["key"] == value` 前置过滤表达式。
+2. 默认 `LexicalReranker` 对候选计算 `lexical_coverage_score`（英文词、中文单字/二元组覆盖比例），再按 `alpha * normalize(cosine) + (1-alpha) * lexical` 排序。
+3. 可设置 `MILVUS_APP_RERANKER_BACKEND=http` 调用 `/rerank` 交叉编码器服务，返回 relevance score 并保留 vector/lexical 诊断分。
 
-该方案不依赖 Milvus 版本特定的 BM25 Function/稀疏向量，兼容 Milvus Lite、Standalone、Distributed 与 Zilliz Cloud。
+该默认方案不依赖 Milvus 版本特定的 BM25 Function/稀疏向量，兼容 Milvus Lite、Standalone、Distributed 与 Zilliz Cloud；Milvus 原生 BM25/稀疏混合列为下一阶段演进。
 
-### 2.5 可观测性与探针
+### 2.5 评测与可观测性
 
+- `evaluation.py` 提供冻结数据集加载、Recall@k、MRR、nDCG@k、平均/P95 延迟计算；CLI `milvus-ai-apps eval` 可对内存或真实 Milvus 后端运行。
 - 每个 HTTP 响应回写 `x-request-id`（可透传客户端值），并记录方法、路径、状态码、耗时。
 - `/healthz` 仅表示进程存活；`/readyz` 检查存储后端，Milvus 不可用返回 503 及原因。
 - 入库/检索响应带 `took_ms`，便于业务侧监控。

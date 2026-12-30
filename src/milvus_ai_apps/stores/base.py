@@ -47,7 +47,11 @@ class VectorStore(ABC):
 
     @abstractmethod
     def search(
-        self, tenant_id: str, query_vector: Sequence[float], limit: int
+        self,
+        tenant_id: str,
+        query_vector: Sequence[float],
+        limit: int,
+        filters: dict[str, Any] | None = None,
     ) -> list[VectorSearchHit]:
         """Return the nearest chunks isolated to one tenant, ordered by similarity."""
 

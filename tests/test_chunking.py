@@ -40,6 +40,18 @@ def test_single_long_atom_is_hard_split_with_overlap() -> None:
     assert chunks[2].content.startswith(chunks[1].content[-20:])
 
 
+def test_markdown_headings_produce_section_paths() -> None:
+    text = (
+        "# 总则\n公司制度总则。\n"
+        "## 报销\n员工需要在财务系统提交发票。\n"
+        "## 审批\n审批通常五个工作日完成。"
+    )
+    chunks = TextChunker(chunk_size=100, chunk_overlap=0).split(text)
+    assert [chunk.section for chunk in chunks] == ["总则", "总则 > 报销", "总则 > 审批"]
+    assert "员工需要" in chunks[1].content
+    assert [chunk.index for chunk in chunks] == [0, 1, 2]
+
+
 def test_invalid_chunker_configuration_raises() -> None:
     for chunk_size, chunk_overlap in [(0, 0), (100, 100), (100, -1), (100, 120)]:
         try:

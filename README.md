@@ -8,9 +8,12 @@
 
 - **多租户隔离**：Milvus collection 使用 `tenant_id` 作为 partition key，查询/删除同时带租户过滤，避免跨租户泄漏。
 - **幂等入库**：chunk 主键由 `tenant_id + doc_id + chunk_index + content_sha256` 计算，重复提交不产生重复向量；重新入库文档会先清理旧版本残留分块。
-- **混合检索**：Milvus 稠密向量召回候选，结合查询词覆盖度做 lexical 重排，`alpha` 可调（1.0 纯向量、0.0 纯关键词）。
+- **混合检索**：Milvus 稠密向量召回候选，结合查询词覆盖度做 lexical 重排，`alpha` 可调（1.0 纯向量、0.0 纯关键词）；支持 metadata 精确过滤。
+- **上下文分块**：识别 Markdown 标题层级生成章节路径，向量化输入自动拼接文档标题与章节上下文，展示与引用仍使用原始正文。
+- **真实模型适配**：内置 `OpenAICompatibleEmbedder`（`/embeddings`）与 `HttpReranker`（`/rerank`）适配器，通过环境变量切换；默认仍保留离线 `HashingEmbedder` + `LexicalReranker` 用于 CI。
+- **离线评测**：提供 `poetry run milvus-ai-apps eval --dataset examples/eval_sample.json`，输出 Recall@k、MRR、nDCG@k 与平均/P95 延迟。
 - **工业可用性**：批量写入分片、结构化请求校验、请求 ID 与耗时日志、`/healthz` 存活探针、`/readyz` 就绪探针、后端可插拔（Protocol/ABC）。
-- **离线可测**：内置确定性 `HashingEmbedder` 与 `InMemoryVectorStore`，CI 额外用 Milvus Lite 验证真实 `pymilvus` 链路（schema、index、upsert、search、delete）。
+- **离线可测**：内置确定性 `HashingEmbedder` 与 `InMemoryVectorStore`，CI 额外用 Milvus Lite 验证真实 `pymilvus` 链路（schema、index、upsert、search、delete、metadata filter）。
 - **Poetry 官方格式打包**：PEP 621 `[project]` + PEP 735 `[dependency-groups]` + `poetry-core` 构建后端，产出 sdist 与 wheel。
 
 ## 架构
@@ -23,11 +26,11 @@ Client / RAG / 智能客服 / 推荐服务
                 │
                 ▼
  KnowledgeBaseService (service.py)
-   ├─ TextChunker     结构感知分块 + 重叠
-   ├─ Embedder        HashingEmbedder（默认）/ 可注入真实向量模型
-   ├─ Hybrid Ranker   向量分 + 关键词覆盖度混合重排
+   ├─ TextChunker     结构感知分块 + Markdown 章节路径 + 重叠
+   ├─ Embedder        HashingEmbedder（默认）/ OpenAICompatibleEmbedder / 自定义
+   ├─ Reranker        LexicalReranker（默认）/ HttpReranker / 自定义
    └─ VectorStore
-        ├─ InMemoryVectorStore   本地 / 单测，无需 Milvus
+        ├─ InMemoryVectorStore   本地 / 单测，无需 Milvus（支持 metadata 过滤）
         └─ MilvusVectorStore     生产：Milvus Standalone / Distributed / Zilliz Cloud
                                  测试：Milvus Lite（CI，本地 .db 文件）
 ```
@@ -113,6 +116,30 @@ export MILVUS_APP_MILVUS_METRIC_TYPE=COSINE
 
 也可以把上述变量写入项目根目录的 `.env`（已被 `.gitignore` 忽略，禁止提交真实密码），`pydantic-settings` 会自动加载。
 
+可选模型/重排配置（默认 `hash` + `lexical` 离线基线）：
+
+```bash
+export MILVUS_APP_EMBEDDER_BACKEND=openai_compatible
+export MILVUS_APP_EMBEDDING_BASE_URL=https://api.openai.com/v1
+export MILVUS_APP_EMBEDDING_API_KEY=...
+export MILVUS_APP_EMBEDDING_MODEL=text-embedding-3-small
+export MILVUS_APP_EMBEDDING_DIM=1536
+
+export MILVUS_APP_RERANKER_BACKEND=http
+export MILVUS_APP_RERANKER_URL=http://127.0.0.1:9000/rerank
+export MILVUS_APP_RERANKER_MODEL=bge-reranker-v2-m3
+```
+
+Embedding 维度变化必须同步重建 collection 或修改 `MILVUS_APP_MILVUS_COLLECTION`；`HttpReranker` 兼容 `{"results":[{"index":..,"relevance_score":..}]}` 或 `{"data":[{"index":..,"score":..}]}` 响应。
+
+## 离线评测
+
+```bash
+poetry run milvus-ai-apps eval --dataset examples/eval_sample.json --tenant eval --top-k 5
+```
+
+数据集 JSON 包含 `documents` 与 `cases`（`query` + `relevant_doc_ids`），输出 `recall_at_k`、`mrr`、`ndcg_at_k`、`avg_latency_ms`、`p95_latency_ms` 以及逐条查询明细。
+
 - `MilvusVectorStore` 首次启动时 `ensure_ready()` 自动建 collection、schema 与向量索引（并发创建有兜底判断）。
 - 生产建议使用独立 Milvus 集群、鉴权 Token、持久化卷与监控；Embedding 模型可通过实现 `milvus_ai_apps.embeddings.Embedder` 注入 `create_app(embedder=...)` 或 `KnowledgeBaseService`，保证 `dim` 与 `MILVUS_APP_EMBEDDING_DIM` 一致即可。
 
@@ -134,22 +161,26 @@ export MILVUS_APP_MILVUS_METRIC_TYPE=COSINE
 ├── README.md
 ├── README.txt                   # 原始 Milvus 工业界场景笔记
 ├── docs/architecture.md         # 架构与生产落地说明
+├── docs/benchmark-2026-12.md    # 2026-12 对标分析与演进路线
 ├── docs/github_action/          # Actions 运行日志与结论归档
+├── examples/eval_sample.json    # 离线评测示例数据集
 ├── pyproject.toml               # PEP 621 + Poetry 构建配置
 ├── poetry.lock
 ├── src/milvus_ai_apps/
 │   ├── api.py                   # FastAPI 应用工厂与路由
-│   ├── cli.py                   # 命令行入口
-│   ├── chunking.py              # 文本分块
+│   ├── cli.py                   # 命令行入口（serve / eval）
+│   ├── chunking.py              # 文本分块 + Markdown 章节上下文
 │   ├── config.py                # pydantic-settings 配置
-│   ├── embeddings.py            # Embedder 协议与 HashingEmbedder
+│   ├── embeddings.py            # Embedder 协议 / Hashing / OpenAI 兼容
+│   ├── evaluation.py            # Recall@k / MRR / nDCG@k 离线评测
+│   ├── http_json.py             # 模型 API JSON-over-HTTP 工具
 │   ├── models.py                # 请求/响应模型
-│   ├── rerank.py                # 混合检索打分
+│   ├── rerank.py                # 混合打分 + Lexical / HTTP reranker
 │   ├── service.py               # 业务编排
 │   └── stores/
 │       ├── base.py              # VectorStore 抽象
 │       ├── memory.py            # 内存后端（本地/单测）
-│       └── milvus.py            # Milvus 后端
+│       └── milvus.py            # Milvus 后端（含 metadata 过滤表达式）
 └── tests/                       # 单元测试 + Milvus Lite 集成测试
 ```
 

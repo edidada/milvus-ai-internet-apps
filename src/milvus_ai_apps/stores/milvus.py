@@ -12,6 +12,7 @@ from milvus_ai_apps.stores.base import VectorRecord, VectorSearchHit, VectorStor
 
 _TENANT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 _DOC_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
+_FILTER_KEY_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$")
 _OUTPUT_FIELDS = [
     "pk",
     "doc_id",
@@ -27,6 +28,34 @@ def _validate_identifier(value: str, pattern: re.Pattern[str], name: str) -> str
     if not isinstance(value, str) or not pattern.fullmatch(value):
         raise ValueError(f"invalid {name}: {value!r}")
     return value
+
+
+def _json_quote(value: str) -> str:
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
+def _filter_literal(value: Any) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    if isinstance(value, str):
+        return _json_quote(value)
+    raise ValueError(f"unsupported filter value type: {type(value).__name__}")
+
+
+def build_filter_expression(
+    tenant_id: str, filters: dict[str, Any] | None = None
+) -> str:
+    """Build a Milvus boolean expression for tenant isolation and metadata equality."""
+
+    clauses = [f"tenant_id == {_json_quote(tenant_id)}"]
+    for key, value in (filters or {}).items():
+        if not isinstance(key, str) or not _FILTER_KEY_RE.fullmatch(key):
+            raise ValueError(f"invalid filter key: {key!r}")
+        clauses.append(f"metadata[{_json_quote(key)}] == {_filter_literal(value)}")
+    return " and ".join(clauses)
 
 
 class MilvusVectorStore(VectorStore):
@@ -178,7 +207,11 @@ class MilvusVectorStore(VectorStore):
         return len(rows)
 
     def search(
-        self, tenant_id: str, query_vector: Sequence[float], limit: int
+        self,
+        tenant_id: str,
+        query_vector: Sequence[float],
+        limit: int,
+        filters: dict[str, Any] | None = None,
     ) -> list[VectorSearchHit]:
         if limit <= 0:
             return []
@@ -192,7 +225,7 @@ class MilvusVectorStore(VectorStore):
             collection_name=self.collection_name,
             data=[[float(value) for value in query_vector]],
             anns_field="vector",
-            filter=f'tenant_id == "{tenant_id}"',
+            filter=build_filter_expression(tenant_id, filters),
             limit=limit,
             output_fields=_OUTPUT_FIELDS,
             search_params={"metric_type": self.metric_type, "params": {}},

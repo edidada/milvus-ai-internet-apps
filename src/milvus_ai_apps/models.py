@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
+import math
+import re
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 TENANT_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
 DOC_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+FILTER_KEY_PATTERN = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$")
 
 
 class DocumentIn(BaseModel):
@@ -52,12 +55,27 @@ class SearchRequest(BaseModel):
     top_k: int | None = Field(default=None, ge=1, le=50)
     candidate_k: int | None = Field(default=None, ge=1, le=200)
     alpha: float | None = Field(default=None, ge=0.0, le=1.0)
+    filters: dict[str, str | int | float | bool] = Field(default_factory=dict, max_length=32)
 
     @field_validator("query")
     @classmethod
     def _query_must_have_text(cls, value: str) -> str:
         if not value.strip():
             raise ValueError("query must not be blank")
+        return value
+
+    @field_validator("filters")
+    @classmethod
+    def _validate_filters(
+        cls, value: dict[str, str | int | float | bool]
+    ) -> dict[str, str | int | float | bool]:
+        for key, item in value.items():
+            if not isinstance(key, str) or not FILTER_KEY_PATTERN.fullmatch(key):
+                raise ValueError(
+                    "filter key must match ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$"
+                )
+            if isinstance(item, float) and not math.isfinite(item):
+                raise ValueError("filter values must be finite scalars")
         return value
 
 

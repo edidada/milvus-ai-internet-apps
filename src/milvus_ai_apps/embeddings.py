@@ -7,7 +7,9 @@ import math
 import re
 from collections import Counter
 from collections.abc import Sequence
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
+
+from milvus_ai_apps.http_json import JsonTransport, post_json
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+|[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+")
 
@@ -84,3 +86,83 @@ class HashingEmbedder:
             vector[int.from_bytes(digest, "big") % self.dim] = 1.0
             norm = 1.0
         return [value / norm for value in vector]
+
+
+class OpenAICompatibleEmbedder:
+    """Embedder adapter for OpenAI-compatible ``POST /embeddings`` services.
+
+    Works with OpenAI, vLLM, Xinference, TEI gateways and other compatible
+    endpoints. ``dim`` is configured explicitly so the Milvus collection schema
+    is deterministic and validated before ingestion.
+    """
+
+    def __init__(
+        self,
+        *,
+        base_url: str,
+        api_key: str,
+        model: str,
+        dim: int,
+        timeout: float = 30.0,
+        batch_size: int = 64,
+        transport: JsonTransport | None = None,
+    ) -> None:
+        if dim < 8:
+            raise ValueError("dim must be at least 8")
+        if not base_url.strip():
+            raise ValueError("base_url must not be empty")
+        if not model.strip():
+            raise ValueError("model must not be empty")
+        if batch_size < 1:
+            raise ValueError("batch_size must be positive")
+        self.dim = dim
+        self.base_url = base_url.rstrip("/")
+        self.api_key = api_key
+        self.model = model
+        self.timeout = timeout
+        self.batch_size = batch_size
+        self._transport = transport
+
+    def _post(self, url: str, headers: dict[str, str], payload: dict[str, Any]) -> dict[str, Any]:
+        if self._transport is not None:
+            return self._transport(url, headers, payload)
+        return post_json(url, headers, payload, timeout=self.timeout)
+
+    def _embed_batch(self, texts: Sequence[str]) -> list[list[float]]:
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        response = self._post(
+            f"{self.base_url}/embeddings",
+            headers,
+            {"model": self.model, "input": list(texts)},
+        )
+        entries = response.get("data")
+        if not isinstance(entries, list) or len(entries) != len(texts):
+            actual = len(entries) if isinstance(entries, list) else "non-list"
+            raise RuntimeError(
+                "embedding endpoint returned an unexpected number of vectors: "
+                f"expected {len(texts)}, got {actual}"
+            )
+        try:
+            ordered = sorted(entries, key=lambda item: int(item.get("index", 0)))
+            vectors = [[float(value) for value in item["embedding"]] for item in ordered]
+        except (KeyError, TypeError, ValueError) as exc:
+            raise RuntimeError("embedding endpoint returned malformed vectors") from exc
+        for vector in vectors:
+            if len(vector) != self.dim:
+                raise RuntimeError(
+                    f"embedding dimension mismatch: expected {self.dim}, got {len(vector)}"
+                )
+        return vectors
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        vectors: list[list[float]] = []
+        for offset in range(0, len(texts), self.batch_size):
+            vectors.extend(self._embed_batch(texts[offset : offset + self.batch_size]))
+        return vectors
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._embed_batch([text])[0]

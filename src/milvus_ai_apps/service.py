@@ -8,11 +8,12 @@ from collections.abc import Sequence
 from time import perf_counter
 
 from milvus_ai_apps._version import __version__
-from milvus_ai_apps.chunking import TextChunker
+from milvus_ai_apps.chunking import TextChunk, TextChunker
 from milvus_ai_apps.config import Settings
-from milvus_ai_apps.embeddings import Embedder, HashingEmbedder
+from milvus_ai_apps.embeddings import Embedder, HashingEmbedder, OpenAICompatibleEmbedder
 from milvus_ai_apps.models import (
     DOC_ID_PATTERN,
+    FILTER_KEY_PATTERN,
     TENANT_ID_PATTERN,
     DeleteResponse,
     DocumentIn,
@@ -23,7 +24,11 @@ from milvus_ai_apps.models import (
     SearchRequest,
     SearchResponse,
 )
-from milvus_ai_apps.rerank import hybrid_score, lexical_coverage_score
+from milvus_ai_apps.rerank import (
+    HttpReranker,
+    LexicalReranker,
+    Reranker,
+)
 from milvus_ai_apps.stores import (
     InMemoryVectorStore,
     MilvusVectorStore,
@@ -55,6 +60,19 @@ def validate_doc_id(doc_id: str) -> str:
     return doc_id
 
 
+def _embedding_text(title: str, chunk: TextChunk) -> str:
+    """Prepend document/section context before embedding and lexical matching."""
+
+    context: list[str] = []
+    if title.strip():
+        context.append(f"文档：{title.strip()}")
+    if chunk.section.strip():
+        context.append(f"章节：{chunk.section.strip()}")
+    if not context:
+        return chunk.content
+    return "\n".join(context) + "\n" + chunk.content
+
+
 class KnowledgeBaseService:
     """Multi-tenant ingestion and hybrid retrieval facade."""
 
@@ -64,20 +82,50 @@ class KnowledgeBaseService:
         *,
         store: VectorStore | None = None,
         embedder: Embedder | None = None,
+        reranker: Reranker | None = None,
         chunker: TextChunker | None = None,
     ) -> None:
         self.settings = settings or Settings()
-        self.embedder = embedder or HashingEmbedder(dim=self.settings.embedding_dim)
+        self.embedder = embedder or self._build_embedder()
         if self.embedder.dim != self.settings.embedding_dim:
             raise ValueError(
                 "embedder.dim must match settings.embedding_dim "
                 f"({self.embedder.dim} != {self.settings.embedding_dim})"
             )
         self.store = store or self._build_store()
+        self.reranker = reranker or self._build_reranker()
         self.chunker = chunker or TextChunker(
             chunk_size=self.settings.chunk_size,
             chunk_overlap=self.settings.chunk_overlap,
         )
+
+    def _build_embedder(self) -> Embedder:
+        settings = self.settings
+        if settings.embedder_backend == "hash":
+            return HashingEmbedder(dim=settings.embedding_dim)
+        if settings.embedder_backend == "openai_compatible":
+            return OpenAICompatibleEmbedder(
+                base_url=settings.embedding_base_url,
+                api_key=settings.embedding_api_key,
+                model=settings.embedding_model,
+                dim=settings.embedding_dim,
+                timeout=settings.embedding_timeout_seconds,
+                batch_size=settings.embedding_batch_size,
+            )
+        raise ValueError(f"unsupported embedder_backend: {settings.embedder_backend!r}")
+
+    def _build_reranker(self) -> Reranker:
+        settings = self.settings
+        if settings.reranker_backend == "lexical":
+            return LexicalReranker()
+        if settings.reranker_backend == "http":
+            return HttpReranker(
+                url=settings.reranker_url,
+                model=settings.reranker_model,
+                api_key=settings.reranker_api_key,
+                timeout=settings.reranker_timeout_seconds,
+            )
+        raise ValueError(f"unsupported reranker_backend: {settings.reranker_backend!r}")
 
     def _build_store(self) -> VectorStore:
         if self.settings.store_backend == "memory":
@@ -121,8 +169,10 @@ class KnowledgeBaseService:
             if not chunks:
                 raise InvalidRequestError(f"document {document.doc_id!r} has no indexable text")
 
-            contents = [chunk.content for chunk in chunks]
-            vectors = self.embedder.embed_documents(contents)
+            embedding_inputs = [
+                _embedding_text(document.title, chunk) for chunk in chunks
+            ]
+            vectors = self.embedder.embed_documents(embedding_inputs)
             if len(vectors) != len(chunks):
                 raise InvalidRequestError("embedder returned an unexpected vector count")
 
@@ -186,35 +236,50 @@ class KnowledgeBaseService:
         )
         candidate_k = max(candidate_k, top_k)
         alpha = request.alpha if request.alpha is not None else settings.default_alpha
+        if len(request.filters) > settings.max_filters:
+            raise InvalidRequestError(
+                f"too many filters: {len(request.filters)} > {settings.max_filters}"
+            )
+        for key in request.filters:
+            if not FILTER_KEY_PATTERN.fullmatch(key):
+                raise InvalidRequestError(f"invalid filter key: {key!r}")
 
         started = perf_counter()
         query_vector = self.embedder.embed_query(request.query)
         if len(query_vector) != settings.embedding_dim:
             raise InvalidRequestError("query embedding has the wrong dimension")
 
-        candidates = self.store.search(tenant_id, query_vector, limit=candidate_k)
-        ranked: list[tuple[float, float, str, SearchHitModel]] = []
-        for hit in candidates:
-            lexical = lexical_coverage_score(request.query, hit.content, hit.title)
-            combined = hybrid_score(hit.score, lexical, alpha)
-            model = SearchHitModel(
-                doc_id=hit.doc_id,
-                chunk_index=hit.chunk_index,
-                title=hit.title,
-                source=hit.source,
-                content=hit.content,
-                score=round(combined, 6),
-                vector_score=round(hit.score, 6),
-                lexical_score=round(lexical, 6),
-                metadata=hit.metadata,
+        candidates = self.store.search(
+            tenant_id,
+            query_vector,
+            limit=candidate_k,
+            filters=request.filters or None,
+        )
+        ranked = self.reranker.rerank(
+            request.query,
+            candidates,
+            top_k=top_k,
+            alpha=alpha,
+        )
+        hits = [
+            SearchHitModel(
+                doc_id=item.hit.doc_id,
+                chunk_index=item.hit.chunk_index,
+                title=item.hit.title,
+                source=item.hit.source,
+                content=item.hit.content,
+                score=round(item.score, 6),
+                vector_score=round(item.vector_score, 6),
+                lexical_score=round(item.lexical_score, 6),
+                metadata=item.hit.metadata,
             )
-            ranked.append((combined, hit.score, hit.pk, model))
-        ranked.sort(key=lambda item: (-item[0], -item[1], item[2]))
+            for item in ranked[:top_k]
+        ]
 
         return SearchResponse(
             tenant_id=tenant_id,
             query=request.query,
-            hits=[item[3] for item in ranked[:top_k]],
+            hits=hits,
             took_ms=round((perf_counter() - started) * 1000.0, 3),
         )
 

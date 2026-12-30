@@ -1,0 +1,39 @@
+{
+  "documents": [
+    {
+      "doc_id": "milvus-guide",
+      "title": "Milvus 向量数据库指南",
+      "source": "kb/milvus.md",
+      "content": "# 概述\nMilvus 是开源向量数据库，支持大规模向量相似性检索、混合检索和多租户隔离。\n# 运维\n生产部署需要配置鉴权、持久化存储、监控与备份策略。",
+      "metadata": {"lang": "zh", "category": "infra"}
+    },
+    {
+      "doc_id": "hr-reimburse",
+      "title": "差旅报销流程",
+      "source": "kb/hr.md",
+      "content": "# 报销材料\n员工出差后需要提交发票、行程单和审批记录。\n# 审批时限\n报销申请通常在五个工作日内完成审批。",
+      "metadata": {"lang": "zh", "category": "hr"}
+    },
+    {
+      "doc_id": "rag-pipeline",
+      "title": "RAG 检索管线",
+      "source": "kb/rag.md",
+      "content": "# 检索\nRAG 通常结合稠密向量召回、关键词检索和重排模型提升上下文命中率。\n# 评测\n需要构建冻结评测集并统计 Recall@k、MRR 和 nDCG@k。",
+      "metadata": {"lang": "zh", "category": "ai"}
+    }
+  ],
+  "cases": [
+    {
+      "query": "Milvus 多租户向量检索",
+      "relevant_doc_ids": ["milvus-guide"]
+    },
+    {
+      "query": "出差发票怎么申请报销审批",
+      "relevant_doc_ids": ["hr-reimburse"]
+    },
+    {
+      "query": "RAG 召回重排与 Recall@k 评测",
+      "relevant_doc_ids": ["rag-pipeline"]
+    }
+  ]
+}

@@ -27,13 +27,23 @@ class InMemoryVectorStore(VectorStore):
         return len(records)
 
     def search(
-        self, tenant_id: str, query_vector: Sequence[float], limit: int
+        self,
+        tenant_id: str,
+        query_vector: Sequence[float],
+        limit: int,
+        filters: dict[str, Any] | None = None,
     ) -> list[VectorSearchHit]:
         if limit <= 0:
             return []
         with self._lock:
             candidates = [
-                record for record in self._records.values() if record.tenant_id == tenant_id
+                record
+                for record in self._records.values()
+                if record.tenant_id == tenant_id
+                and all(
+                    record.metadata.get(key) == value
+                    for key, value in (filters or {}).items()
+                )
             ]
         scored = [
             (

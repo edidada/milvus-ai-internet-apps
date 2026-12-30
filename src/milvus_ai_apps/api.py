@@ -25,6 +25,7 @@ from milvus_ai_apps.models import (
     SearchRequest,
     SearchResponse,
 )
+from milvus_ai_apps.rerank import Reranker
 from milvus_ai_apps.service import InvalidRequestError, KnowledgeBaseService
 from milvus_ai_apps.stores import VectorStore
 
@@ -41,11 +42,14 @@ def create_app(
     *,
     store: VectorStore | None = None,
     embedder: Embedder | None = None,
+    reranker: Reranker | None = None,
 ) -> FastAPI:
     """Application factory enabling dependency injection for tests and deployments."""
 
     settings = settings or Settings()
-    service = KnowledgeBaseService(settings, store=store, embedder=embedder)
+    service = KnowledgeBaseService(
+        settings, store=store, embedder=embedder, reranker=reranker
+    )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:

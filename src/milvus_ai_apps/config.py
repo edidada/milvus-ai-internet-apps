@@ -38,6 +38,18 @@ class Settings(BaseSettings):
 
     # Chunking / embedding / retrieval defaults
     embedding_dim: int = Field(default=384, ge=8, le=4096)
+    embedder_backend: Literal["hash", "openai_compatible"] = "hash"
+    embedding_base_url: str = "https://api.openai.com/v1"
+    embedding_api_key: str = Field(default="", repr=False)
+    embedding_model: str = "text-embedding-3-small"
+    embedding_timeout_seconds: float = Field(default=30.0, gt=0.0, le=300.0)
+    embedding_batch_size: int = Field(default=64, ge=1, le=2048)
+    reranker_backend: Literal["lexical", "http"] = "lexical"
+    reranker_url: str = ""
+    reranker_api_key: str = Field(default="", repr=False)
+    reranker_model: str = ""
+    reranker_timeout_seconds: float = Field(default=30.0, gt=0.0, le=300.0)
+    max_filters: int = Field(default=8, ge=1, le=32)
     chunk_size: int = Field(default=800, ge=100, le=4000)
     chunk_overlap: int = Field(default=120, ge=0, le=2000)
     max_documents_per_request: int = Field(default=50, ge=1, le=500)

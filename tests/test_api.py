@@ -90,6 +90,12 @@ def test_request_validation_errors() -> None:
             client.post("/v1/tenants/acme/search", json={"query": "   "}).status_code == 422
         )
         assert (
+            client.post(
+                "/v1/tenants/acme/search", json={"query": "x", "filters": {"bad key": "v"}}
+            ).status_code
+            == 422
+        )
+        assert (
             client.post("/v1/tenants/acme/search", json={"query": "x", "top_k": 0}).status_code
             == 422
         )
