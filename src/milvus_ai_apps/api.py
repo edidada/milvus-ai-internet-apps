@@ -2,34 +2,63 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
+import json
 import logging
+import re
 import uuid
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from pathlib import Path as FsPath
+from threading import Lock
 from time import perf_counter
 from typing import Annotated
 
 from fastapi import FastAPI, Path, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 
 from milvus_ai_apps._version import __version__
 from milvus_ai_apps.config import Settings
 from milvus_ai_apps.embeddings import Embedder
+from milvus_ai_apps.metrics import MetricsRegistry
 from milvus_ai_apps.models import (
     DOC_ID_PATTERN,
     TENANT_ID_PATTERN,
     DeleteResponse,
+    DocumentIn,
+    FileDocumentRequest,
     HealthResponse,
     IngestRequest,
     IngestResponse,
     SearchRequest,
     SearchResponse,
 )
+from milvus_ai_apps.parsers import parse_document
+from milvus_ai_apps.query_rewrite import QueryRewriter
+from milvus_ai_apps.rate_limit import FixedWindowRateLimiter
 from milvus_ai_apps.rerank import Reranker
 from milvus_ai_apps.service import InvalidRequestError, KnowledgeBaseService
 from milvus_ai_apps.stores import VectorStore
 
 logger = logging.getLogger("milvus_ai_apps.api")
+_audit_lock = Lock()
+_TENANT_PATH_RE = re.compile(r"^/v1/tenants/([^/]+)")
+
+
+def _write_audit_log(path: str, entry: dict[str, object]) -> None:
+    if not path:
+        return
+    target = FsPath(path)
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        line = json.dumps(entry, ensure_ascii=False)
+        with _audit_lock:
+            with target.open("a", encoding="utf-8") as handle:
+                handle.write(line + "\n")
+    except OSError:
+        logger.warning("failed to write audit log to %s", path, exc_info=True)
 
 TenantId = Annotated[
     str, Path(min_length=1, max_length=64, pattern=TENANT_ID_PATTERN)
@@ -43,13 +72,20 @@ def create_app(
     store: VectorStore | None = None,
     embedder: Embedder | None = None,
     reranker: Reranker | None = None,
+    query_rewriter: QueryRewriter | None = None,
 ) -> FastAPI:
     """Application factory enabling dependency injection for tests and deployments."""
 
     settings = settings or Settings()
     service = KnowledgeBaseService(
-        settings, store=store, embedder=embedder, reranker=reranker
+        settings,
+        store=store,
+        embedder=embedder,
+        reranker=reranker,
+        query_rewriter=query_rewriter,
     )
+    metrics = MetricsRegistry()
+    rate_limiter = FixedWindowRateLimiter(settings.rate_limit_requests_per_minute)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -70,6 +106,7 @@ def create_app(
     )
     app.state.service = service
     app.state.settings = settings
+    app.state.metrics = metrics
 
     @app.middleware("http")
     async def _observe_requests(
@@ -77,9 +114,19 @@ def create_app(
     ) -> object:
         request_id = request.headers.get("x-request-id") or uuid.uuid4().hex
         started = perf_counter()
-        response = await call_next(request)
+        tenant_match = _TENANT_PATH_RE.match(request.url.path)
+        tenant_id = tenant_match.group(1) if tenant_match else ""
+        if tenant_id and not rate_limiter.allow(tenant_id):
+            response = JSONResponse(
+                status_code=429, content={"detail": "rate limit exceeded"}
+            )
+        else:
+            response = await call_next(request)
         elapsed_ms = (perf_counter() - started) * 1000.0
         response.headers["x-request-id"] = request_id
+        route = request.scope.get("route")
+        route_path = getattr(route, "path", request.url.path)
+        metrics.observe(request.method, route_path, response.status_code, elapsed_ms)
         logger.info(
             "request_id=%s method=%s path=%s status=%s duration_ms=%.2f",
             request_id,
@@ -87,6 +134,19 @@ def create_app(
             request.url.path,
             response.status_code,
             elapsed_ms,
+        )
+        _write_audit_log(
+            settings.audit_log_path,
+            {
+                "timestamp": datetime.now(UTC).isoformat(),
+                "request_id": request_id,
+                "tenant_id": tenant_id,
+                "method": request.method,
+                "path": request.url.path,
+                "route": route_path,
+                "status": response.status_code,
+                "duration_ms": round(elapsed_ms, 3),
+            },
         )
         return response
 
@@ -117,6 +177,12 @@ def create_app(
             return JSONResponse(status_code=503, content=health.model_dump())
         return health
 
+    @app.get("/metrics", tags=["ops"])
+    def prometheus_metrics() -> PlainTextResponse:
+        return PlainTextResponse(
+            metrics.render(), media_type="text/plain; version=0.0.4; charset=utf-8"
+        )
+
     @app.post(
         "/v1/tenants/{tenant_id}/documents",
         response_model=IngestResponse,
@@ -125,6 +191,32 @@ def create_app(
     )
     def ingest_documents(tenant_id: TenantId, payload: IngestRequest) -> IngestResponse:
         return service.ingest_documents(tenant_id, payload.documents)
+
+    @app.post(
+        "/v1/tenants/{tenant_id}/documents/file",
+        response_model=IngestResponse,
+        status_code=201,
+        tags=["knowledge-base"],
+    )
+    def ingest_file(tenant_id: TenantId, payload: FileDocumentRequest) -> IngestResponse:
+        try:
+            raw = base64.b64decode(payload.content_base64, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise InvalidRequestError("content_base64 is not valid base64") from exc
+        if not raw:
+            raise InvalidRequestError("uploaded file is empty")
+        try:
+            text = parse_document(payload.filename, raw)
+            document = DocumentIn(
+                doc_id=payload.doc_id,
+                title=payload.title,
+                source=payload.source,
+                content=text,
+                metadata=payload.metadata,
+            )
+        except ValueError as exc:
+            raise InvalidRequestError(str(exc)) from exc
+        return service.ingest_documents(tenant_id, [document])
 
     @app.post(
         "/v1/tenants/{tenant_id}/search",

@@ -84,6 +84,8 @@ class MilvusVectorStore(VectorStore):
         index_type: str = "AUTOINDEX",
         metric_type: str = "COSINE",
         consistency_level: str = "Strong",
+        hybrid_search: bool = True,
+        rrf_k: int = 60,
         client: Any | None = None,
     ) -> None:
         if dim <= 0:
@@ -98,6 +100,9 @@ class MilvusVectorStore(VectorStore):
         self.index_type = index_type
         self.metric_type = metric_type
         self.consistency_level = consistency_level
+        self.hybrid_search_enabled = hybrid_search
+        self.rrf_k = rrf_k
+        self._bm25_available = False
         self._client = client
         self._ready = False
         # Re-entrant: ensure_ready() holds the lock while lazily creating the client.
@@ -127,9 +132,10 @@ class MilvusVectorStore(VectorStore):
         with self._lock:
             if self._ready:
                 return
-            from pymilvus import DataType, MilvusClient
+            from pymilvus import DataType, Function, FunctionType, MilvusClient
 
             client = self._get_client()
+            created = False
             if not client.has_collection(self.collection_name):
                 schema = MilvusClient.create_schema(auto_id=False, enable_dynamic_field=False)
                 schema.add_field(
@@ -148,9 +154,28 @@ class MilvusVectorStore(VectorStore):
                 schema.add_field(field_name="chunk_index", datatype=DataType.INT64)
                 schema.add_field(field_name="title", datatype=DataType.VARCHAR, max_length=4096)
                 schema.add_field(field_name="source", datatype=DataType.VARCHAR, max_length=4096)
-                schema.add_field(
-                    field_name="content", datatype=DataType.VARCHAR, max_length=16384
-                )
+                if self.hybrid_search_enabled:
+                    schema.add_field(
+                        field_name="content",
+                        datatype=DataType.VARCHAR,
+                        max_length=16384,
+                        enable_analyzer=True,
+                    )
+                    schema.add_field(
+                        field_name="sparse", datatype=DataType.SPARSE_FLOAT_VECTOR
+                    )
+                    schema.add_function(
+                        Function(
+                            name="content_bm25",
+                            input_field_names=["content"],
+                            output_field_names=["sparse"],
+                            function_type=FunctionType.BM25,
+                        )
+                    )
+                else:
+                    schema.add_field(
+                        field_name="content", datatype=DataType.VARCHAR, max_length=16384
+                    )
                 schema.add_field(
                     field_name="content_sha256", datatype=DataType.VARCHAR, max_length=64
                 )
@@ -164,6 +189,12 @@ class MilvusVectorStore(VectorStore):
                     index_type=self.index_type,
                     metric_type=self.metric_type,
                 )
+                if self.hybrid_search_enabled:
+                    index_params.add_index(
+                        field_name="sparse",
+                        index_type="SPARSE_INVERTED_INDEX",
+                        metric_type="BM25",
+                    )
                 try:
                     client.create_collection(
                         collection_name=self.collection_name,
@@ -171,10 +202,15 @@ class MilvusVectorStore(VectorStore):
                         index_params=index_params,
                         consistency_level=self.consistency_level,
                     )
+                    created = True
                 except Exception:
                     # Another worker may have created the collection concurrently.
                     if not client.has_collection(self.collection_name):
                         raise
+            if created:
+                self._bm25_available = self.hybrid_search_enabled
+            else:
+                self._bm25_available = self._detect_bm25(client)
             self._ready = True
 
     def upsert(self, records: Sequence[VectorRecord]) -> int:
@@ -206,33 +242,35 @@ class MilvusVectorStore(VectorStore):
         self._get_client().upsert(collection_name=self.collection_name, data=rows)
         return len(rows)
 
-    def search(
-        self,
-        tenant_id: str,
-        query_vector: Sequence[float],
-        limit: int,
-        filters: dict[str, Any] | None = None,
+    def _detect_bm25(self, client: Any) -> bool:
+        if not self.hybrid_search_enabled:
+            return False
+        try:
+            info = client.describe_collection(self.collection_name)
+        except Exception:  # pragma: no cover - depends on server implementation
+            return False
+        if not isinstance(info, dict):
+            return False
+        fields = info.get("fields")
+        if fields is None and isinstance(info.get("schema"), dict):
+            fields = info["schema"].get("fields")
+        if not isinstance(fields, list):
+            return False
+        for field_info in fields:
+            name = ""
+            if isinstance(field_info, dict):
+                name = field_info.get("name", "")
+            else:
+                name = getattr(field_info, "name", "")
+            if name == "sparse":
+                return True
+        return False
+
+    def _parse_hits(
+        self, raw_hits: Sequence[Any], *, normalize_hybrid: bool = False
     ) -> list[VectorSearchHit]:
-        if limit <= 0:
-            return []
-        _validate_identifier(tenant_id, _TENANT_RE, "tenant_id")
-        if len(query_vector) != self.dim:
-            raise ValueError(
-                f"query vector dimension mismatch: expected {self.dim}, got {len(query_vector)}"
-            )
-        self.ensure_ready()
-        results = self._get_client().search(
-            collection_name=self.collection_name,
-            data=[[float(value) for value in query_vector]],
-            anns_field="vector",
-            filter=build_filter_expression(tenant_id, filters),
-            limit=limit,
-            output_fields=_OUTPUT_FIELDS,
-            search_params={"metric_type": self.metric_type, "params": {}},
-        )
-        hits = results[0] if results else []
         normalized: list[VectorSearchHit] = []
-        for hit in hits:
+        for hit in raw_hits:
             entity = hit.get("entity") or hit
             metadata = entity.get("metadata", {})
             if isinstance(metadata, str):
@@ -251,10 +289,72 @@ class MilvusVectorStore(VectorStore):
                     source=str(entity.get("source", "")),
                     content=str(entity.get("content", "")),
                     metadata=metadata,
-                    score=float(hit.get("distance", 0.0)),
+                    score=float(hit.get("distance", hit.get("score", 0.0))),
                 )
             )
+        if normalize_hybrid and normalized:
+            max_score = max(item.score for item in normalized)
+            if max_score > 0:
+                for item in normalized:
+                    item.score = item.score / max_score
         return normalized
+
+    def search(
+        self,
+        tenant_id: str,
+        query_vector: Sequence[float],
+        limit: int,
+        filters: dict[str, Any] | None = None,
+        query_text: str = "",
+    ) -> list[VectorSearchHit]:
+        if limit <= 0:
+            return []
+        _validate_identifier(tenant_id, _TENANT_RE, "tenant_id")
+        if len(query_vector) != self.dim:
+            raise ValueError(
+                f"query vector dimension mismatch: expected {self.dim}, got {len(query_vector)}"
+            )
+        self.ensure_ready()
+        filter_expression = build_filter_expression(tenant_id, filters)
+        client = self._get_client()
+        if self.hybrid_search_enabled and self._bm25_available and query_text.strip():
+            from pymilvus import AnnSearchRequest, RRFRanker
+
+            dense_request = AnnSearchRequest(
+                data=[[float(value) for value in query_vector]],
+                anns_field="vector",
+                param={"metric_type": self.metric_type, "params": {}},
+                limit=limit,
+                expr=filter_expression,
+            )
+            sparse_request = AnnSearchRequest(
+                data=[query_text],
+                anns_field="sparse",
+                param={"metric_type": "BM25", "params": {}},
+                limit=limit,
+                expr=filter_expression,
+            )
+            results = client.hybrid_search(
+                collection_name=self.collection_name,
+                reqs=[dense_request, sparse_request],
+                ranker=RRFRanker(k=self.rrf_k),
+                limit=limit,
+                output_fields=_OUTPUT_FIELDS,
+            )
+            hits = results[0] if results else []
+            return self._parse_hits(hits, normalize_hybrid=True)
+
+        results = client.search(
+            collection_name=self.collection_name,
+            data=[[float(value) for value in query_vector]],
+            anns_field="vector",
+            filter=filter_expression,
+            limit=limit,
+            output_fields=_OUTPUT_FIELDS,
+            search_params={"metric_type": self.metric_type, "params": {}},
+        )
+        hits = results[0] if results else []
+        return self._parse_hits(hits)
 
     def delete_document(self, tenant_id: str, doc_id: str) -> int:
         _validate_identifier(tenant_id, _TENANT_RE, "tenant_id")

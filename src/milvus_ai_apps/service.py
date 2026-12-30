@@ -24,10 +24,17 @@ from milvus_ai_apps.models import (
     SearchRequest,
     SearchResponse,
 )
+from milvus_ai_apps.query_rewrite import (
+    NoopQueryRewriter,
+    OpenAICompatibleQueryRewriter,
+    QueryRewriter,
+)
 from milvus_ai_apps.rerank import (
     HttpReranker,
     LexicalReranker,
     Reranker,
+    mmr_select,
+    rrf_merge,
 )
 from milvus_ai_apps.stores import (
     InMemoryVectorStore,
@@ -83,6 +90,7 @@ class KnowledgeBaseService:
         store: VectorStore | None = None,
         embedder: Embedder | None = None,
         reranker: Reranker | None = None,
+        query_rewriter: QueryRewriter | None = None,
         chunker: TextChunker | None = None,
     ) -> None:
         self.settings = settings or Settings()
@@ -94,6 +102,7 @@ class KnowledgeBaseService:
             )
         self.store = store or self._build_store()
         self.reranker = reranker or self._build_reranker()
+        self.query_rewriter = query_rewriter or self._build_query_rewriter()
         self.chunker = chunker or TextChunker(
             chunk_size=self.settings.chunk_size,
             chunk_overlap=self.settings.chunk_overlap,
@@ -127,6 +136,22 @@ class KnowledgeBaseService:
             )
         raise ValueError(f"unsupported reranker_backend: {settings.reranker_backend!r}")
 
+    def _build_query_rewriter(self) -> QueryRewriter:
+        settings = self.settings
+        if settings.query_rewrite_backend == "none":
+            return NoopQueryRewriter()
+        if settings.query_rewrite_backend == "openai_compatible":
+            return OpenAICompatibleQueryRewriter(
+                base_url=settings.query_rewrite_base_url,
+                api_key=settings.query_rewrite_api_key,
+                model=settings.query_rewrite_model,
+                variants=settings.query_rewrite_variants,
+                timeout=settings.query_rewrite_timeout_seconds,
+            )
+        raise ValueError(
+            f"unsupported query_rewrite_backend: {settings.query_rewrite_backend!r}"
+        )
+
     def _build_store(self) -> VectorStore:
         if self.settings.store_backend == "memory":
             return InMemoryVectorStore()
@@ -141,6 +166,8 @@ class KnowledgeBaseService:
             index_type=self.settings.milvus_index_type,
             metric_type=self.settings.milvus_metric_type,
             consistency_level=self.settings.milvus_consistency_level,
+            hybrid_search=self.settings.milvus_hybrid_search,
+            rrf_k=self.settings.milvus_rrf_k,
         )
 
     def startup(self) -> None:
@@ -245,22 +272,56 @@ class KnowledgeBaseService:
                 raise InvalidRequestError(f"invalid filter key: {key!r}")
 
         started = perf_counter()
-        query_vector = self.embedder.embed_query(request.query)
-        if len(query_vector) != settings.embedding_dim:
-            raise InvalidRequestError("query embedding has the wrong dimension")
+        use_query_rewrite = (
+            request.query_rewrite
+            if request.query_rewrite is not None
+            else settings.query_rewrite_backend != "none"
+        )
+        queries = [request.query]
+        if use_query_rewrite:
+            try:
+                variants = self.query_rewriter.rewrite(request.query)
+            except Exception:
+                # Rewriting is an optimization; retrieval still proceeds with the original query.
+                variants = []
+            for variant in variants:
+                if variant.strip() and variant not in queries:
+                    queries.append(variant)
 
-        candidates = self.store.search(
-            tenant_id,
-            query_vector,
-            limit=candidate_k,
-            filters=request.filters or None,
+        candidate_lists = []
+        for query_text in queries:
+            query_vector = self.embedder.embed_query(query_text)
+            if len(query_vector) != settings.embedding_dim:
+                raise InvalidRequestError("query embedding has the wrong dimension")
+            candidate_lists.append(
+                self.store.search(
+                    tenant_id,
+                    query_vector,
+                    limit=candidate_k,
+                    filters=request.filters or None,
+                    query_text=query_text,
+                )
+            )
+        candidates = (
+            candidate_lists[0]
+            if len(candidate_lists) == 1
+            else rrf_merge(candidate_lists)
+        )
+        rerank_k = (
+            top_k
+            if settings.mmr_lambda >= 1.0
+            else min(len(candidates), max(top_k, top_k * 4))
         )
         ranked = self.reranker.rerank(
             request.query,
             candidates,
-            top_k=top_k,
+            top_k=rerank_k,
             alpha=alpha,
         )
+        if settings.mmr_lambda < 1.0:
+            ranked = mmr_select(
+                ranked, top_k=top_k, lambda_=settings.mmr_lambda
+            )
         hits = [
             SearchHitModel(
                 doc_id=item.hit.doc_id,

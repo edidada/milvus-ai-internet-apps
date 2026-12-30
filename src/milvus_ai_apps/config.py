@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     milvus_index_type: str = "AUTOINDEX"
     milvus_metric_type: str = "COSINE"
     milvus_consistency_level: str = "Strong"
+    milvus_hybrid_search: bool = True
+    milvus_rrf_k: int = Field(default=60, ge=1, le=1000)
 
     # Chunking / embedding / retrieval defaults
     embedding_dim: int = Field(default=384, ge=8, le=4096)
@@ -49,7 +51,16 @@ class Settings(BaseSettings):
     reranker_api_key: str = Field(default="", repr=False)
     reranker_model: str = ""
     reranker_timeout_seconds: float = Field(default=30.0, gt=0.0, le=300.0)
+    query_rewrite_backend: Literal["none", "openai_compatible"] = "none"
+    query_rewrite_base_url: str = "https://api.openai.com/v1"
+    query_rewrite_api_key: str = Field(default="", repr=False)
+    query_rewrite_model: str = ""
+    query_rewrite_timeout_seconds: float = Field(default=30.0, gt=0.0, le=300.0)
+    query_rewrite_variants: int = Field(default=3, ge=1, le=5)
     max_filters: int = Field(default=8, ge=1, le=32)
+    mmr_lambda: float = Field(default=1.0, ge=0.0, le=1.0)
+    audit_log_path: str = ""
+    rate_limit_requests_per_minute: int = Field(default=0, ge=0, le=1_000_000)
     chunk_size: int = Field(default=800, ge=100, le=4000)
     chunk_overlap: int = Field(default=120, ge=0, le=2000)
     max_documents_per_request: int = Field(default=50, ge=1, le=500)

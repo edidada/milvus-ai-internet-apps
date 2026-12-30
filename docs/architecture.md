@@ -35,16 +35,18 @@
 
 ### 2.4 混合检索与重排
 
-1. 用同一 Embedder 生成查询向量，向 Milvus 取 `candidate_k` 个候选（默认 20）；请求可带 `filters`（metadata 精确匹配，最多 `MILVUS_APP_MAX_FILTERS` 个键），Milvus 侧编译为 `metadata["key"] == value` 前置过滤表达式。
-2. 默认 `LexicalReranker` 对候选计算 `lexical_coverage_score`（英文词、中文单字/二元组覆盖比例），再按 `alpha * normalize(cosine) + (1-alpha) * lexical` 排序。
-3. 可设置 `MILVUS_APP_RERANKER_BACKEND=http` 调用 `/rerank` 交叉编码器服务，返回 relevance score 并保留 vector/lexical 诊断分。
+1. 检索入口先按配置决定是否启用 query rewrite：`OpenAICompatibleQueryRewriter` 通过 `/chat/completions` 生成改写查询与 HyDE 句子；每个查询分别生成向量与关键词查询，向存储后端请求 `candidate_k` 个候选，多路结果用 RRF（`rrf_merge`）融合。
+2. Milvus 新建 collection 默认启用原生 BM25 稀疏向量与稠密向量 `hybrid_search`：`content` 开启 analyzer，`FunctionType.BM25` 自动将正文写入 `sparse` 字段，检索时稠密与稀疏 `AnnSearchRequest` 经 `RRFRanker(k=... )` 融合。旧 collection 缺少 `sparse` 字段时自动回退纯稠密 `search`。
+3. 请求可带 `filters`（metadata 精确匹配，最多 `MILVUS_APP_MAX_FILTERS` 个键），Milvus 侧编译为 `metadata["key"] == value` 前置过滤表达式。
+4. 默认 `LexicalReranker` 对候选计算 `lexical_coverage_score`（英文词、中文单字/二元组覆盖比例），再按 `alpha * normalize(cosine) + (1-alpha) * lexical` 排序；可设置 `MILVUS_APP_RERANKER_BACKEND=http` 调用 `/rerank` 交叉编码器服务。
+5. 当 `MILVUS_APP_MMR_LAMBDA < 1` 时，对重排候选执行 MMR 多样性选择：优先保留向量相似度低、内容不重复的结果。
 
-该默认方案不依赖 Milvus 版本特定的 BM25 Function/稀疏向量，兼容 Milvus Lite、Standalone、Distributed 与 Zilliz Cloud；Milvus 原生 BM25/稀疏混合列为下一阶段演进。
+### 2.5 文档解析、评测与可观测性
 
-### 2.5 评测与可观测性
-
+- `parsers.py` 支持 TXT/Markdown、HTML（stdlib `HTMLParser`，屏蔽 script/style）、DOCX（zip + XML 标题样式识别）、XLSX（zip + sharedStrings）、PDF（`pypdf` 提取文本）；`POST /v1/tenants/{tenant_id}/documents/file` 接收 base64 文件，解析为纯文本后进入统一分块与入库链路。OCR 与图片/复杂 PDF 版面还原尚未实现。
 - `evaluation.py` 提供冻结数据集加载、Recall@k、MRR、nDCG@k、平均/P95 延迟计算；CLI `milvus-ai-apps eval` 可对内存或真实 Milvus 后端运行。
-- 每个 HTTP 响应回写 `x-request-id`（可透传客户端值），并记录方法、路径、状态码、耗时。
+- 每个 HTTP 响应回写 `x-request-id`（可透传客户端值），并记录方法、路径、状态码、耗时；配置 `MILVUS_APP_AUDIT_LOG_PATH` 时写 JSONL 审计日志（时间、租户、路由、状态、耗时）。
+- `/metrics` 输出 Prometheus 文本格式的请求计数、累计耗时与计数；`MILVUS_APP_RATE_LIMIT_REQUESTS_PER_MINUTE > 0` 时按租户执行固定窗口限流，超限返回 429。
 - `/healthz` 仅表示进程存活；`/readyz` 检查存储后端，Milvus 不可用返回 503 及原因。
 - 入库/检索响应带 `took_ms`，便于业务侧监控。
 
@@ -61,8 +63,9 @@
 - 使用独立 Milvus 集群或云服务，配置 Token、TLS、备份与监控告警。
 - 根据数据规模调整索引类型（如 `HNSW` 与 `M`/`efConstruction`）和 `candidate_k`。
 - 真实 Embedding 模型推理建议独立服务化/批处理化，保持 `MILVUS_APP_EMBEDDING_DIM` 与模型一致。
-- 在网关层限制请求体大小、租户配额与并发；本服务已实现租户/文档 ID 校验与单请求文档数上限。
+- 在网关层限制请求体大小、租户配额与并发；本服务已实现租户/文档 ID 校验、单请求文档数上限、按租户固定窗口限流与 JSONL 审计日志。
 - 多副本部署时 collection 创建有并发兜底，可安全横向扩容；无状态 API 可直接挂负载均衡。
+- 当前尚未实现的能力：完整 ACL/权限与版本化字段模型、异步任务队列与增量同步、版本化重建与别名切换、备份恢复、Milvus 3.x SINDI/StructArray/ColBERT/ColPali、OCR 解析、cross-encoder 真模型 CI 测评。
 
 ## 4. CI 与本地边界
 

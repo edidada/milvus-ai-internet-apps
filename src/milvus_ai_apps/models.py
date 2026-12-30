@@ -42,6 +42,28 @@ class DocumentIn(BaseModel):
         return value
 
 
+class FileDocumentRequest(BaseModel):
+    """Document upload encoded as base64, parsed by file extension server-side."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    doc_id: str = Field(min_length=1, max_length=128, pattern=DOC_ID_PATTERN)
+    title: str = Field(default="", max_length=512)
+    source: str = Field(default="", max_length=1024)
+    filename: str = Field(min_length=1, max_length=255)
+    content_base64: str = Field(min_length=1)
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("metadata")
+    @classmethod
+    def _metadata_must_be_json_serializable(cls, value: dict[str, Any]) -> dict[str, Any]:
+        try:
+            json.dumps(value, ensure_ascii=False)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"metadata must be JSON serializable: {exc}") from exc
+        return value
+
+
 class IngestRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -56,6 +78,7 @@ class SearchRequest(BaseModel):
     candidate_k: int | None = Field(default=None, ge=1, le=200)
     alpha: float | None = Field(default=None, ge=0.0, le=1.0)
     filters: dict[str, str | int | float | bool] = Field(default_factory=dict, max_length=32)
+    query_rewrite: bool | None = None
 
     @field_validator("query")
     @classmethod

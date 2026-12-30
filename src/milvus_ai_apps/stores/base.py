@@ -32,6 +32,7 @@ class VectorSearchHit:
     content: str
     metadata: dict[str, Any]
     score: float
+    vector: list[float] = field(default_factory=list)
 
 
 class VectorStore(ABC):
@@ -52,6 +53,7 @@ class VectorStore(ABC):
         query_vector: Sequence[float],
         limit: int,
         filters: dict[str, Any] | None = None,
+        query_text: str = "",
     ) -> list[VectorSearchHit]:
         """Return the nearest chunks isolated to one tenant, ordered by similarity."""
 

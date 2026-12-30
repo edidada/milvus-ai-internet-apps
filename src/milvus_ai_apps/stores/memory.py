@@ -32,6 +32,7 @@ class InMemoryVectorStore(VectorStore):
         query_vector: Sequence[float],
         limit: int,
         filters: dict[str, Any] | None = None,
+        query_text: str = "",
     ) -> list[VectorSearchHit]:
         if limit <= 0:
             return []
@@ -63,6 +64,7 @@ class InMemoryVectorStore(VectorStore):
                 content=record.content,
                 metadata=dict(record.metadata),
                 score=float(score),
+                vector=list(record.vector),
             )
             for score, record in scored[:limit]
         ]

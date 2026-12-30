@@ -6,13 +6,15 @@
 
 ## 1. 当前已实现范围
 
-仓库当前覆盖“纯文本企业文档 → 分块 → 向量化 → 存入 Milvus → top-k 召回 + 简单关键词覆盖度重排”的链路，包含：
+截至 2026-12-30，仓库已覆盖“企业文档解析 → 上下文分块 → 向量化/稀疏化 → Milvus 混合召回 → 重排/MMR → 评测与基础运维”的链路，包含：
 
-- `POST /v1/tenants/{tenant_id}/documents` 批量入库、`POST .../search` 检索、`DELETE .../documents/{doc_id}` 删除
-- `TextChunker` 按中英文标点分块，支持 `chunk_size`、`chunk_overlap`
-- `HashingEmbedder` 默认特征哈希向量化（离线确定性基线）
-- `MilvusVectorStore`：`tenant_id` partition key、幂等主键 upsert、AUTOINDEX/COSINE、真实 Milvus 用户名/密码鉴权
-- FastAPI 健康检查、请求校验、请求 ID 与耗时日志、Milvus Lite 集成测试
+- `POST /v1/tenants/{tenant_id}/documents` 批量入库、`POST .../documents/file` base64 文件解析入库、`POST .../search` 检索、`DELETE .../documents/{doc_id}` 删除
+- `TextChunker` 按 Markdown 标题路径与中英文标点分块，支持 `chunk_size`、`chunk_overlap` 与上下文拼入
+- `HashingEmbedder` 默认特征哈希向量化；`OpenAICompatibleEmbedder` 可切换真实语义模型
+- `MilvusVectorStore`：`tenant_id` partition key、幂等主键 upsert、AUTOINDEX/COSINE、用户名/密码鉴权、原生 BM25 稀疏 + 稠密 `hybrid_search`/RRF（旧 collection 自动回退稠密检索）
+- `OpenAICompatibleQueryRewriter` 查询改写/HyDE、多路召回 RRF 融合、`HttpReranker` 交叉编码器重排、MMR 去冗余、metadata 精确过滤
+- HTML / DOCX / XLSX / PDF 解析；JSONL 审计日志、Prometheus 风格 `/metrics`、按租户固定窗口限流、健康检查与请求 ID/耗时日志
+- `milvus-ai-apps eval` 离线评测（Recall@k、MRR、nDCG@k、P50/P95 延迟）与 Milvus Lite 集成测试
 
 ## 2. 与 2026-12 先进水平对标
 
@@ -43,19 +45,17 @@
 - 搜索增加 metadata 精确过滤（内存与 Milvus 后端一致实现），并加入 API 校验
 - 验证：GitHub Actions Run `52651869007` 全部通过（32 个单测 × Python 3.12/3.13 + 1 个 Milvus Lite 集成测试，含 metadata 过滤）
 
-### 第二阶段：检索质量升级
+### 第二阶段：检索质量升级（已落地，2026-12-30）
 
-- Milvus 原生 BM25/稀疏 + 稠密向量混合检索与 RRF 融合
-- 接入 cross-encoder/LLM reranker，加入 MMR 去冗余
-- query 改写/多查询与 HyDE
-- 权限、版本、时间等标量字段前置过滤与 ACL 模型
+- Milvus 原生 BM25/稀疏 + 稠密向量 `hybrid_search` 与 RRF 融合；旧 collection 自动回退稠密检索
+- 查询改写/HyDE 适配器（OpenAI 兼容 `/chat/completions`），多路召回经 `rrf_merge` 融合
+- MMR 去冗余（`MILVUS_APP_MMR_LAMBDA < 1` 启用）；cross-encoder 重排通过 `HttpReranker` 接入
+- 权限/版本/时间等标量过滤继续使用 `filters`（metadata 精确匹配）；独立 ACL/版本化字段模型尚未实现
 
-### 第三阶段：企业级工程与 Milvus 3.x 能力
+### 第三阶段：企业级工程与 Milvus 3.x 能力（部分落地，2026-12-30）
 
-- PDF/Word/Excel/HTML/OCR 解析与结构化分块
-- 异步增量同步、任务队列、审计、监控与限流
-- 版本化重建索引、别名切换、备份恢复
-- 视规模评估 Milvus 3.0 SINDI/StructArray/ColBERT/ColPali 与服务端分面聚合
+- 已落地：TXT/MD、HTML、DOCX、XLSX、PDF 解析与 base64 上传接口；JSONL 审计日志；Prometheus 风格 `/metrics`；按租户固定窗口限流
+- 未实现：OCR、异步增量同步/任务队列、版本化重建与别名切换、备份恢复、Milvus 3.x SINDI/StructArray/ColBERT/ColPali 与服务端分面聚合
 
 ## 5. 参考资料
 
