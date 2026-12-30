@@ -1,0 +1,15 @@
+
+✓ main CI · 52658479938
+Triggered via push about 1 minute ago
+
+JOBS
+✓ Milvus Lite integration in 25s (ID 162960605864)
+✓ Poetry build & unit tests (Python 3.12.16) in 46s (ID 162960606331)
+✓ Poetry build & unit tests (Python 3.13.18) in 39s (ID 162960606366)
+
+ARTIFACTS
+dist-py3.13.18
+dist-py3.12.16
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/edidada/milvus-ai-internet-apps/actions/runs/52658479938

@@ -1,0 +1,1011 @@
+Milvus Lite integration	Set up job	﻿2026-12-30T01:55:26.9168604Z Current runner version: '2.338.2'
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9193444Z ##[group]Runner Image Provisioner
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9194280Z Hosted Compute Agent
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9194839Z Version: 20261207.648
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9195783Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9196643Z Build Date: 2026-12-07T12:11:09Z
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9197324Z Worker ID: {950855bd-0c31-4a36-881a-50bdeeb8d6f5}
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9197971Z Region: westus3
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9198494Z Cloud: Azure
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9199020Z ##[endgroup]
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9200490Z ##[group]Operating System
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9201113Z Ubuntu
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9201599Z 26.04.1
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9202057Z LTS
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9202577Z ##[endgroup]
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9203079Z ##[group]Runner Image
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9203680Z Image: ubuntu-26.04
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9204196Z Version: 20261214.36.1
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9205129Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9206957Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9207836Z ##[endgroup]
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9208834Z ##[group]GITHUB_TOKEN Permissions
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9211020Z Contents: read
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9211577Z Metadata: read
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9212444Z ##[endgroup]
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9214513Z Secret source: Actions
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9215757Z Cache mode: write
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9216471Z Prepare workflow directory
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9540936Z Prepare all required actions
+Milvus Lite integration	Set up job	2026-12-30T01:55:26.9614569Z Getting action download info
+Milvus Lite integration	Set up job	2026-12-30T01:55:27.3534242Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Milvus Lite integration	Set up job	2026-12-30T01:55:27.4728077Z Download action repository 'actions/setup-python@v7' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+Milvus Lite integration	Set up job	2026-12-30T01:55:27.6200342Z Complete job name: Milvus Lite integration
+Milvus Lite integration	Checkout	﻿2026-12-30T01:55:27.7059337Z ##[group]Run actions/checkout@v7
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7060510Z with:
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7061153Z   repository: edidada/milvus-ai-internet-apps
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7065892Z   token: ***
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7066522Z   ssh-strict: true
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7067296Z   ssh-user: git
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7067904Z   persist-credentials: true
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7068520Z   clean: true
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7069079Z   sparse-checkout-cone-mode: true
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7069810Z   fetch-depth: 1
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7070377Z   fetch-tags: false
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7070964Z   show-progress: true
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7071547Z   lfs: false
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7072061Z   submodules: false
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7072682Z   set-safe-directory: true
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7073322Z   allow-unsafe-pr-checkout: false
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.7074338Z ##[endgroup]
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8340260Z Syncing repository: edidada/milvus-ai-internet-apps
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8343863Z ##[group]Getting Git version info
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8346058Z Working directory is '/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps'
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8348947Z [command]/usr/bin/git version
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8350168Z git version 2.56.1
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8353858Z ##[endgroup]
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8362242Z Temporarily overriding HOME='/home/runner/work/_temp/0b14352b-249d-423a-9dcf-a48488ab39d1' before making global git config changes
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8365247Z Adding repository directory to the temporary git global config as a safe directory
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8368332Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8373011Z Deleting the contents of '/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps'
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8376577Z ##[group]Determining repository object format
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8379065Z ##[endgroup]
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8380768Z ##[group]Initializing the repository
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8382629Z [command]/usr/bin/git init /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8472614Z hint: Using 'master' as the name for the initial branch. This default branch name
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8473830Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8475026Z hint: to use in all of your new repositories, which will suppress this warning,
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8476179Z hint: call:
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8476755Z hint:
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8477529Z hint: 	git config --global init.defaultBranch <name>
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8478189Z hint:
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8478829Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8479817Z hint: 'development'. The just-created branch can be renamed via this command:
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8480611Z hint:
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8481070Z hint: 	git branch -m <name>
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8481593Z hint:
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8482267Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8495597Z Initialized empty Git repository in /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8510471Z [command]/usr/bin/git remote add origin https://github.com/edidada/milvus-ai-internet-apps
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8574450Z ##[endgroup]
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8576689Z ##[group]Disabling automatic garbage collection
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8577844Z [command]/usr/bin/git config --local gc.auto 0
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8619535Z ##[endgroup]
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8621360Z ##[group]Setting up auth
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8622656Z Removing SSH command configuration
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8626560Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.8659215Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9094765Z Removing HTTP extra header
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9101171Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9131187Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9341516Z Removing includeIf entries pointing to credentials config files
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9347423Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9379442Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9601275Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e620842b-a3e2-4a83-87e0-2a910dbdb4a9.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9639758Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git.path /home/runner/work/_temp/git-credentials-e620842b-a3e2-4a83-87e0-2a910dbdb4a9.config
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9672279Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e620842b-a3e2-4a83-87e0-2a910dbdb4a9.config
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9703824Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-e620842b-a3e2-4a83-87e0-2a910dbdb4a9.config
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9739278Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-e620842b-a3e2-4a83-87e0-2a910dbdb4a9.config
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9768332Z ##[endgroup]
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9770200Z ##[group]Fetching the repository
+Milvus Lite integration	Checkout	2026-12-30T01:55:27.9773682Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c36f4c8b7979d1f337f31b88341e60e3d94b92e3:refs/remotes/origin/main
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5067989Z From https://github.com/edidada/milvus-ai-internet-apps
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5069108Z  * [new ref]         c36f4c8b7979d1f337f31b88341e60e3d94b92e3 -> origin/main
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5076311Z [command]/usr/bin/git branch --list --remote origin/main
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5099117Z   origin/main
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5109568Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5130378Z c36f4c8b7979d1f337f31b88341e60e3d94b92e3
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5134039Z ##[endgroup]
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5135853Z ##[group]Determining the checkout info
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5136797Z ##[endgroup]
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5138003Z [command]/usr/bin/git sparse-checkout disable
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5183113Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5209059Z ##[group]Checking out the ref
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5211704Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5316866Z Switched to a new branch 'main'
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5320458Z branch 'main' set up to track 'origin/main'.
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5326165Z ##[endgroup]
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5429895Z [command]/usr/bin/git log -1 --format=%H
+Milvus Lite integration	Checkout	2026-12-30T01:55:28.5431465Z c36f4c8b7979d1f337f31b88341e60e3d94b92e3
+Milvus Lite integration	Set up Python	﻿2026-12-30T01:55:28.5677762Z ##[group]Run actions/setup-python@v7
+Milvus Lite integration	Set up Python	2026-12-30T01:55:28.5678329Z with:
+Milvus Lite integration	Set up Python	2026-12-30T01:55:28.5678705Z   python-version: 3.12.16
+Milvus Lite integration	Set up Python	2026-12-30T01:55:28.5679146Z   check-latest: false
+Milvus Lite integration	Set up Python	2026-12-30T01:55:28.5682746Z   token: ***
+Milvus Lite integration	Set up Python	2026-12-30T01:55:28.5683290Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+Milvus Lite integration	Set up Python	2026-12-30T01:55:28.5683945Z   update-environment: true
+Milvus Lite integration	Set up Python	2026-12-30T01:55:28.5684385Z   allow-prereleases: false
+Milvus Lite integration	Set up Python	2026-12-30T01:55:28.5684819Z   freethreaded: false
+Milvus Lite integration	Set up Python	2026-12-30T01:55:28.5685232Z ##[endgroup]
+Milvus Lite integration	Set up Python	2026-12-30T01:55:28.6787214Z ##[group]Installed versions
+Milvus Lite integration	Set up Python	2026-12-30T01:55:28.6827641Z Successfully set up CPython (3.12.16)
+Milvus Lite integration	Set up Python	2026-12-30T01:55:28.6829290Z ##[endgroup]
+Milvus Lite integration	Install Poetry	﻿2026-12-30T01:55:28.6952811Z ##[group]Run pipx install poetry==2.5.3
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:28.6953600Z [36;1mpipx install poetry==2.5.3[0m
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:28.6994173Z shell: /usr/bin/bash -e {0}
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:28.6994718Z env:
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:28.6995184Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:28.6996195Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:28.6996948Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:28.6997610Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:28.6998274Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:28.6998941Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:28.6999511Z ##[endgroup]
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:29.1066588Z creating virtual environment...
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:29.2945941Z installing poetry from spec 'poetry==2.5.3'...
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:36.8545105Z done! ✨ 🌟 ✨
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:36.8547110Z   installed package poetry 2.5.3, installed using Python 3.14.4
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:36.8547936Z   These apps are now available
+Milvus Lite integration	Install Poetry	2026-12-30T01:55:36.8548436Z     - poetry
+Milvus Lite integration	Install project with milvus-lite extra	﻿2026-12-30T01:55:36.8905728Z ##[group]Run poetry install --no-interaction --no-ansi --extras milvus-lite
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:36.8906403Z [36;1mpoetry install --no-interaction --no-ansi --extras milvus-lite[0m
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:36.8932272Z shell: /usr/bin/bash -e {0}
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:36.8932613Z env:
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:36.8932933Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:36.8933422Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:36.8933888Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:36.8934324Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:36.8934751Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:36.8935175Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:36.8935880Z ##[endgroup]
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.4047848Z Creating virtualenv milvus-ai-internet-apps-VLtHuZ9E-py3.12 in /home/runner/.cache/pypoetry/virtualenvs
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.8526091Z Installing dependencies from lock file
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.9140618Z 
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.9141629Z Package operations: 41 installs, 0 updates, 0 removals
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.9142413Z 
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.9144462Z   - Installing annotated-doc (0.0.7)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.9158477Z   - Installing annotated-types (0.9.0)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.9177847Z   - Installing anyio (4.16.0)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.9188877Z   - Installing cachetools (8.0.5)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.9205970Z   - Installing certifi (2026.11.20)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.9213579Z   - Installing charset-normalizer (3.5.3)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.9277200Z   - Installing click (8.5.1)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:37.9396817Z   - Installing dnspython (2.9.2)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.0316008Z   - Installing faiss-cpu (1.16.1)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.0637702Z   - Installing fastapi (0.168.5)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.0774547Z   - Installing grpcio (1.86.1)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.0810069Z   - Installing h11 (0.16.0)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.1151101Z   - Installing httpcore (1.0.9)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.1338910Z   - Installing httpx (0.29.0)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.1557576Z   - Installing idna (3.22)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.1942350Z   - Installing iniconfig (2.3.1)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.2641484Z   - Installing milvus-lite (3.2.2)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.2700231Z   - Installing numpy (2.6.0)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.2914067Z   - Installing opentelemetry-api (1.46.2)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.2934274Z   - Installing packaging (26.4)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.3213700Z   - Installing pandas (3.1.2)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.4400225Z   - Installing pluggy (1.7.0)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.4431366Z   - Installing protobuf (7.37.1)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.4743475Z   - Installing pyarrow (27.0.0)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.5499373Z   - Installing pydantic (2.14.4)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.7107356Z   - Installing pydantic-core (2.50.5)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.7206747Z   - Installing pydantic-settings (2.16.4)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.8459558Z   - Installing pygments (2.21.1)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:38.8979292Z   - Installing pymilvus (3.0.7)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:39.0110087Z   - Installing pypdf (7.4.2)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:39.0992272Z   - Installing pytest (9.2.0)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:39.1767908Z   - Installing python-dateutil (4.0.0)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:39.2117182Z   - Installing python-dotenv (1.2.5)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:39.2841598Z   - Installing requests (2.34.2)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:39.2963662Z   - Installing ruff (0.17.8)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:39.3621096Z   - Installing starlette (1.11.2)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:39.3973363Z   - Installing typing-extensions (4.16.0)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:39.4600978Z   - Installing typing-inspection (0.4.5)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:39.5080818Z   - Installing tzdata (2026.6)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:39.5315910Z   - Installing urllib3 (2.8.1)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:39.6304613Z   - Installing uvicorn (0.58.0)
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:41.3488371Z 
+Milvus Lite integration	Install project with milvus-lite extra	2026-12-30T01:55:41.3489334Z Installing the current project: milvus-ai-internet-apps (0.1.0)
+Milvus Lite integration	Run Milvus Lite integration tests	﻿2026-12-30T01:55:41.5263273Z ##[group]Run poetry run pytest -m integration
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:41.5263665Z [36;1mpoetry run pytest -m integration[0m
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:41.5286250Z shell: /usr/bin/bash -e {0}
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:41.5286529Z env:
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:41.5286808Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:41.5287238Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:41.5287655Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:41.5288029Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:41.5288394Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:41.5288773Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:41.5289089Z   RUN_MILVUS_LITE: 1
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:41.5289300Z ##[endgroup]
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:44.8004373Z ============================= test session starts ==============================
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:44.8005821Z platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2881063Z rootdir: /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2882047Z configfile: pyproject.toml
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2882511Z testpaths: tests
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2882989Z plugins: anyio-4.16.0
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2883429Z collected 57 items / 56 deselected / 1 selected
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2883822Z 
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2884121Z tests/test_milvus_integration.py .                                       [100%]
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2884483Z 
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2884658Z =============================== warnings summary ===============================
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2885884Z ../../../.cache/pypoetry/virtualenvs/milvus-ai-internet-apps-VLtHuZ9E-py3.12/lib/python3.12/site-packages/fastapi/testclient.py:1
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2887993Z   /home/runner/.cache/pypoetry/virtualenvs/milvus-ai-internet-apps-VLtHuZ9E-py3.12/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2889396Z     from starlette.testclient import TestClient as TestClient  # noqa
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2889930Z 
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2890375Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+Milvus Lite integration	Run Milvus Lite integration tests	2026-12-30T01:55:48.2891383Z ================= 1 passed, 56 deselected, 1 warning in 5.16s ==================
+Milvus Lite integration	Post Set up Python	﻿2026-12-30T01:55:48.6716637Z Post job cleanup.
+Milvus Lite integration	Post Checkout	﻿2026-12-30T01:55:48.8122460Z Post job cleanup.
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9102359Z [command]/usr/bin/git version
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9145175Z git version 2.56.1
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9183799Z Temporarily overriding HOME='/home/runner/work/_temp/6f5447a3-e45b-477c-99cb-33f36c8f2b3e' before making global git config changes
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9186306Z Adding repository directory to the temporary git global config as a safe directory
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9190361Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9228451Z Removing SSH command configuration
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9235587Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9285319Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9558747Z Removing HTTP extra header
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9566282Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9639120Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9916147Z Removing includeIf entries pointing to credentials config files
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9926506Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9960567Z includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git.path
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9962360Z includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/worktrees/*.path
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9963670Z includeif.gitdir:/github/workspace/.git.path
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9964565Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:48.9970793Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git.path
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0004771Z /home/runner/work/_temp/git-credentials-e620842b-a3e2-4a83-87e0-2a910dbdb4a9.config
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0028164Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e620842b\-a3e2\-4a83\-87e0\-2a910dbdb4a9\.config
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0082943Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/worktrees/*.path
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0106894Z /home/runner/work/_temp/git-credentials-e620842b-a3e2-4a83-87e0-2a910dbdb4a9.config
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0114612Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e620842b\-a3e2\-4a83\-87e0\-2a910dbdb4a9\.config
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0150754Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0175127Z /github/runner_temp/git-credentials-e620842b-a3e2-4a83-87e0-2a910dbdb4a9.config
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0184033Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e620842b\-a3e2\-4a83\-87e0\-2a910dbdb4a9\.config
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0223092Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0246479Z /github/runner_temp/git-credentials-e620842b-a3e2-4a83-87e0-2a910dbdb4a9.config
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0254595Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e620842b\-a3e2\-4a83\-87e0\-2a910dbdb4a9\.config
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0292771Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Milvus Lite integration	Post Checkout	2026-12-30T01:55:49.0539708Z Removing credentials config '/home/runner/work/_temp/git-credentials-e620842b-a3e2-4a83-87e0-2a910dbdb4a9.config'
+Milvus Lite integration	Complete job	﻿2026-12-30T01:55:49.0691808Z Cleaning up orphan processes
+Poetry build & unit tests (Python 3.12.16)	Set up job	﻿2026-12-30T01:55:27.5543309Z Current runner version: '2.338.2'
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5570144Z ##[group]Runner Image Provisioner
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5571040Z Hosted Compute Agent
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5571743Z Version: 20261207.648
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5572374Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5573179Z Build Date: 2026-12-07T12:11:09Z
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5573928Z Worker ID: {6b278571-c671-4147-b0e2-7f4dab301ed0}
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5574939Z Region: westus
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5575613Z Cloud: Azure
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5576153Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5578011Z ##[group]Operating System
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5578743Z Ubuntu
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5579276Z 26.04.1
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5579854Z LTS
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5580373Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5580907Z ##[group]Runner Image
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5581607Z Image: ubuntu-26.04
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5582181Z Version: 20261214.36.1
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5583724Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5585815Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5586935Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5588037Z ##[group]GITHUB_TOKEN Permissions
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5590302Z Contents: read
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5591060Z Metadata: read
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5591759Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5594158Z Secret source: Actions
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5595647Z Cache mode: write
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5596397Z Prepare workflow directory
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.5951941Z Prepare all required actions
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:27.6025182Z Getting action download info
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:28.0507211Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:28.1947849Z Download action repository 'actions/setup-python@v7' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:28.2526599Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+Poetry build & unit tests (Python 3.12.16)	Set up job	2026-12-30T01:55:28.4240426Z Complete job name: Poetry build & unit tests (Python 3.12.16)
+Poetry build & unit tests (Python 3.12.16)	Checkout	﻿2026-12-30T01:55:28.5135979Z ##[group]Run actions/checkout@v7
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5136908Z with:
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5137404Z   repository: edidada/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5141483Z   token: ***
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5141913Z   ssh-strict: true
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5142350Z   ssh-user: git
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5142794Z   persist-credentials: true
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5143272Z   clean: true
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5143711Z   sparse-checkout-cone-mode: true
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5144222Z   fetch-depth: 1
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5144815Z   fetch-tags: false
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5145260Z   show-progress: true
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5145705Z   lfs: false
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5146111Z   submodules: false
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5146546Z   set-safe-directory: true
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5147043Z   allow-unsafe-pr-checkout: false
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.5147806Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6272060Z Syncing repository: edidada/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6276346Z ##[group]Getting Git version info
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6278040Z Working directory is '/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps'
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6280460Z [command]/usr/bin/git version
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6302189Z git version 2.56.1
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6329685Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6346285Z Temporarily overriding HOME='/home/runner/work/_temp/80880798-3daa-4db2-a4f4-71625c263cee' before making global git config changes
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6349353Z Adding repository directory to the temporary git global config as a safe directory
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6365075Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6459027Z Deleting the contents of '/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps'
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6462674Z ##[group]Determining repository object format
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6466431Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6469512Z ##[group]Initializing the repository
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6472153Z [command]/usr/bin/git init /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6665070Z hint: Using 'master' as the name for the initial branch. This default branch name
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6666865Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6668521Z hint: to use in all of your new repositories, which will suppress this warning,
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6669854Z hint: call:
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6670438Z hint:
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6671011Z hint: 	git config --global init.defaultBranch <name>
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6671655Z hint:
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6672699Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6673668Z hint: 'development'. The just-created branch can be renamed via this command:
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6674677Z hint:
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6675117Z hint: 	git branch -m <name>
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6675657Z hint:
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6676279Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6685450Z Initialized empty Git repository in /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6725587Z [command]/usr/bin/git remote add origin https://github.com/edidada/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6815962Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6817487Z ##[group]Disabling automatic garbage collection
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6829826Z [command]/usr/bin/git config --local gc.auto 0
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6868944Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6871027Z ##[group]Setting up auth
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6872834Z Removing SSH command configuration
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6879572Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.6940537Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.7484234Z Removing HTTP extra header
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.7490810Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.7527451Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.7804811Z Removing includeIf entries pointing to credentials config files
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.7811440Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.7849391Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.8132982Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b4286773-5a3a-420a-854a-6237b6c19ae1.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.8173570Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git.path /home/runner/work/_temp/git-credentials-b4286773-5a3a-420a-854a-6237b6c19ae1.config
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.8206964Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b4286773-5a3a-420a-854a-6237b6c19ae1.config
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.8247136Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b4286773-5a3a-420a-854a-6237b6c19ae1.config
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.8281650Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b4286773-5a3a-420a-854a-6237b6c19ae1.config
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.8311107Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.8311872Z ##[group]Fetching the repository
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:28.8317735Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c36f4c8b7979d1f337f31b88341e60e3d94b92e3:refs/remotes/origin/main
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2545728Z From https://github.com/edidada/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2546993Z  * [new ref]         c36f4c8b7979d1f337f31b88341e60e3d94b92e3 -> origin/main
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2555803Z [command]/usr/bin/git branch --list --remote origin/main
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2584665Z   origin/main
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2594833Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2621923Z c36f4c8b7979d1f337f31b88341e60e3d94b92e3
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2627482Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2628771Z ##[group]Determining the checkout info
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2629872Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2631386Z [command]/usr/bin/git sparse-checkout disable
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2691987Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2725129Z ##[group]Checking out the ref
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2730970Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2871239Z Switched to a new branch 'main'
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2877358Z branch 'main' set up to track 'origin/main'.
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2884733Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2939518Z [command]/usr/bin/git log -1 --format=%H
+Poetry build & unit tests (Python 3.12.16)	Checkout	2026-12-30T01:55:29.2966996Z c36f4c8b7979d1f337f31b88341e60e3d94b92e3
+Poetry build & unit tests (Python 3.12.16)	Set up Python	﻿2026-12-30T01:55:29.3361514Z ##[group]Run actions/setup-python@v7
+Poetry build & unit tests (Python 3.12.16)	Set up Python	2026-12-30T01:55:29.3362225Z with:
+Poetry build & unit tests (Python 3.12.16)	Set up Python	2026-12-30T01:55:29.3362686Z   python-version: 3.12.16
+Poetry build & unit tests (Python 3.12.16)	Set up Python	2026-12-30T01:55:29.3363207Z   check-latest: false
+Poetry build & unit tests (Python 3.12.16)	Set up Python	2026-12-30T01:55:29.3367600Z   token: ***
+Poetry build & unit tests (Python 3.12.16)	Set up Python	2026-12-30T01:55:29.3368292Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+Poetry build & unit tests (Python 3.12.16)	Set up Python	2026-12-30T01:55:29.3369083Z   update-environment: true
+Poetry build & unit tests (Python 3.12.16)	Set up Python	2026-12-30T01:55:29.3369615Z   allow-prereleases: false
+Poetry build & unit tests (Python 3.12.16)	Set up Python	2026-12-30T01:55:29.3370133Z   freethreaded: false
+Poetry build & unit tests (Python 3.12.16)	Set up Python	2026-12-30T01:55:29.3370631Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Set up Python	2026-12-30T01:55:29.4573897Z ##[group]Installed versions
+Poetry build & unit tests (Python 3.12.16)	Set up Python	2026-12-30T01:55:29.4628009Z Successfully set up CPython (3.12.16)
+Poetry build & unit tests (Python 3.12.16)	Set up Python	2026-12-30T01:55:29.4629971Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	﻿2026-12-30T01:55:29.4803752Z ##[group]Run pipx install poetry==2.5.3
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:29.4804885Z [36;1mpipx install poetry==2.5.3[0m
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:29.4871183Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:29.4871849Z env:
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:29.4872430Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:29.4873297Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:29.4874157Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:29.4875119Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:29.4875902Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:29.4876689Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:29.4877370Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:30.1266327Z creating virtual environment...
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:30.6202729Z installing poetry from spec 'poetry==2.5.3'...
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:38.6796095Z done! ✨ 🌟 ✨
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:38.6805700Z   installed package poetry 2.5.3, installed using Python 3.14.4
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:38.6806702Z   These apps are now available
+Poetry build & unit tests (Python 3.12.16)	Install Poetry	2026-12-30T01:55:38.6807282Z     - poetry
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	﻿2026-12-30T01:55:38.7120117Z ##[group]Run poetry install --no-interaction --no-ansi
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:38.7120615Z [36;1mpoetry install --no-interaction --no-ansi[0m
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:38.7159832Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:38.7160121Z env:
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:38.7160419Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:38.7160880Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:38.7161351Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:38.7161758Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:38.7162153Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:38.7162822Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:38.7163160Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.2932701Z Creating virtualenv milvus-ai-internet-apps-VLtHuZ9E-py3.12 in /home/runner/.cache/pypoetry/virtualenvs
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.8773659Z Installing dependencies from lock file
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.9483187Z 
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.9483904Z Package operations: 38 installs, 0 updates, 0 removals
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.9484616Z 
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.9495339Z   - Installing annotated-doc (0.0.7)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.9500777Z   - Installing annotated-types (0.9.0)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.9524112Z   - Installing anyio (4.16.0)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.9532288Z   - Installing cachetools (8.0.5)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.9551574Z   - Installing certifi (2026.11.20)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.9569629Z   - Installing charset-normalizer (3.5.3)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.9573589Z   - Installing click (8.5.1)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:39.9601425Z   - Installing dnspython (2.9.2)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.0865748Z   - Installing fastapi (0.168.5)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.0958442Z   - Installing grpcio (1.86.1)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.1344983Z   - Installing h11 (0.16.0)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.1646580Z   - Installing httpcore (1.0.9)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.1697416Z   - Installing httpx (0.29.0)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.1905999Z   - Installing idna (3.22)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.2147690Z   - Installing iniconfig (2.3.1)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.2673360Z   - Installing numpy (2.6.0)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.3310199Z   - Installing opentelemetry-api (1.46.2)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.3353941Z   - Installing packaging (26.4)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.3367276Z   - Installing pandas (3.1.2)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.3420042Z   - Installing pluggy (1.7.0)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.3956354Z   - Installing protobuf (7.37.1)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.4778624Z   - Installing pydantic (2.14.4)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.5343529Z   - Installing pydantic-core (2.50.5)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.5529374Z   - Installing pydantic-settings (2.16.4)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.5986597Z   - Installing pygments (2.21.1)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.7086985Z   - Installing pymilvus (3.0.7)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.7196672Z   - Installing pypdf (7.4.2)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.8329687Z   - Installing pytest (9.2.0)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.8751220Z   - Installing python-dateutil (4.0.0)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:40.9652322Z   - Installing python-dotenv (1.2.5)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:41.0016577Z   - Installing requests (2.34.2)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:41.0558821Z   - Installing ruff (0.17.8)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:41.0990056Z   - Installing starlette (1.11.2)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:41.1084937Z   - Installing typing-extensions (4.16.0)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:41.1108715Z   - Installing typing-inspection (0.4.5)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:41.1239875Z   - Installing tzdata (2026.6)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:41.1945695Z   - Installing urllib3 (2.8.1)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:41.1971538Z   - Installing uvicorn (0.58.0)
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:42.0425493Z 
+Poetry build & unit tests (Python 3.12.16)	Install project with dev dependencies	2026-12-30T01:55:42.0427368Z Installing the current project: milvus-ai-internet-apps (0.1.0)
+Poetry build & unit tests (Python 3.12.16)	Validate Poetry metadata and lock file	﻿2026-12-30T01:55:42.1797740Z ##[group]Run poetry check --lock
+Poetry build & unit tests (Python 3.12.16)	Validate Poetry metadata and lock file	2026-12-30T01:55:42.1798102Z [36;1mpoetry check --lock[0m
+Poetry build & unit tests (Python 3.12.16)	Validate Poetry metadata and lock file	2026-12-30T01:55:42.1835346Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.12.16)	Validate Poetry metadata and lock file	2026-12-30T01:55:42.1835611Z env:
+Poetry build & unit tests (Python 3.12.16)	Validate Poetry metadata and lock file	2026-12-30T01:55:42.1835890Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Validate Poetry metadata and lock file	2026-12-30T01:55:42.1836337Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.12.16)	Validate Poetry metadata and lock file	2026-12-30T01:55:42.1836800Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Validate Poetry metadata and lock file	2026-12-30T01:55:42.1837205Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Validate Poetry metadata and lock file	2026-12-30T01:55:42.1837600Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Validate Poetry metadata and lock file	2026-12-30T01:55:42.1837991Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Poetry build & unit tests (Python 3.12.16)	Validate Poetry metadata and lock file	2026-12-30T01:55:42.1838324Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Validate Poetry metadata and lock file	2026-12-30T01:55:42.6537574Z All set!
+Poetry build & unit tests (Python 3.12.16)	Lint	﻿2026-12-30T01:55:42.7331810Z ##[group]Run poetry run ruff check src tests
+Poetry build & unit tests (Python 3.12.16)	Lint	2026-12-30T01:55:42.7332207Z [36;1mpoetry run ruff check src tests[0m
+Poetry build & unit tests (Python 3.12.16)	Lint	2026-12-30T01:55:42.7369827Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.12.16)	Lint	2026-12-30T01:55:42.7370085Z env:
+Poetry build & unit tests (Python 3.12.16)	Lint	2026-12-30T01:55:42.7370523Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Lint	2026-12-30T01:55:42.7370977Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.12.16)	Lint	2026-12-30T01:55:42.7371420Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Lint	2026-12-30T01:55:42.7371981Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Lint	2026-12-30T01:55:42.7372376Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Lint	2026-12-30T01:55:42.7372775Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Poetry build & unit tests (Python 3.12.16)	Lint	2026-12-30T01:55:42.7373104Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Lint	2026-12-30T01:55:43.2654128Z All checks passed!
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	﻿2026-12-30T01:55:43.2693459Z ##[group]Run poetry build
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.2693762Z [36;1mpoetry build[0m
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.2730152Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.2730411Z env:
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.2730685Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.2731146Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.2731605Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.2731998Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.2732422Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.2732838Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.2733171Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.7828399Z Building milvus-ai-internet-apps (0.1.0)
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.7858362Z Building sdist
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.7872235Z   - Building sdist
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.8161120Z   - Built milvus_ai_internet_apps-0.1.0.tar.gz
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.8161829Z Building wheel
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.8166439Z   - Building wheel
+Poetry build & unit tests (Python 3.12.16)	Build wheel and sdist	2026-12-30T01:55:43.8340332Z   - Built milvus_ai_internet_apps-0.1.0-py3-none-any.whl
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	﻿2026-12-30T01:55:43.9059673Z ##[group]Run poetry run pytest -m "not integration"
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:43.9060113Z [36;1mpoetry run pytest -m "not integration"[0m
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:43.9097223Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:43.9097500Z env:
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:43.9097781Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:43.9098234Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:43.9098688Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:43.9099097Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:43.9099491Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:43.9099891Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:43.9100221Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:46.9097520Z ============================= test session starts ==============================
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:46.9098083Z platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:46.9098700Z rootdir: /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:46.9099189Z configfile: pyproject.toml
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:46.9099453Z testpaths: tests
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:46.9099699Z plugins: anyio-4.16.0
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:46.9099987Z collected 57 items / 1 deselected / 56 selected
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:46.9100235Z 
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:46.9957241Z tests/test_api.py ...                                                    [  5%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:47.0001483Z tests/test_chunking.py .......                                           [ 17%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:47.0028033Z tests/test_config.py .                                                   [ 19%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:47.0056832Z tests/test_embedding_adapters.py ....                                    [ 26%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:47.0092036Z tests/test_embeddings_rerank.py .....                                    [ 35%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:47.0219623Z tests/test_evaluation.py ....                                            [ 42%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:47.2098539Z tests/test_jobs_backup_acl.py .....                                      [ 51%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:47.2114145Z tests/test_memory_store.py ..                                            [ 55%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:49.6358079Z tests/test_milvus_store_hybrid.py ....                                   [ 62%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:50.0685565Z tests/test_parsers.py ......                                             [ 73%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:50.1253237Z tests/test_phase23.py .....                                              [ 82%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:50.1281740Z tests/test_query_rewrite_rerank.py ....                                  [ 89%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:50.2395633Z tests/test_service.py ......                                             [100%]
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:50.2396536Z 
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:50.2396798Z =============================== warnings summary ===============================
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:50.2397903Z ../../../.cache/pypoetry/virtualenvs/milvus-ai-internet-apps-VLtHuZ9E-py3.12/lib/python3.12/site-packages/fastapi/testclient.py:1
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:50.2400278Z   /home/runner/.cache/pypoetry/virtualenvs/milvus-ai-internet-apps-VLtHuZ9E-py3.12/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:50.2402172Z     from starlette.testclient import TestClient as TestClient  # noqa
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:50.2402609Z 
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:50.2402927Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+Poetry build & unit tests (Python 3.12.16)	Run unit tests	2026-12-30T01:55:50.2403653Z ================= 56 passed, 1 deselected, 1 warning in 4.54s ==================
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	﻿2026-12-30T01:55:50.4735258Z ##[group]Run python -m venv /tmp/smoke-venv
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4735916Z [36;1mpython -m venv /tmp/smoke-venv[0m
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4736551Z [36;1m/tmp/smoke-venv/bin/pip install --quiet dist/*.whl[0m
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4737571Z [36;1m/tmp/smoke-venv/bin/python -c "import milvus_ai_apps; print(milvus_ai_apps.__version__)"[0m
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4738584Z [36;1m/tmp/smoke-venv/bin/milvus-ai-apps --version[0m
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4788590Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4788861Z env:
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4789146Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4789622Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4790087Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4790501Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4790914Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4791315Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:55:50.4792103Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:56:07.1999903Z 
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:56:07.2000537Z [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:56:07.2001297Z [notice] To update, run: python -m pip install --upgrade pip
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:56:07.5762779Z 0.1.0
+Poetry build & unit tests (Python 3.12.16)	Smoke test built wheel and CLI	2026-12-30T01:56:07.8135055Z 0.1.0
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	﻿2026-12-30T01:56:07.8510118Z ##[group]Run actions/upload-artifact@v7
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8510438Z with:
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8510635Z   name: dist-py3.12.16
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8510858Z   path: dist/*
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8511088Z   if-no-files-found: error
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8511325Z   compression-level: 6
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8511546Z   overwrite: false
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8511766Z   include-hidden-files: false
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8512005Z   archive: true
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8512194Z env:
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8512449Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8512895Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8513325Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8513710Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8514099Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8514779Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:07.8515149Z ##[endgroup]
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:08.0055247Z With the provided path, there will be 2 files uploaded
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:08.0114999Z Artifact name is valid!
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:08.0145091Z Root directory input is valid!
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:08.3915821Z Uploading artifact: dist-py3.12.16.zip
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:08.3957658Z Beginning upload of artifact content to blob storage
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:08.8656316Z Uploaded bytes 88905
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:08.9474851Z Finished uploading artifact content to blob storage!
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:08.9475763Z SHA256 digest of uploaded artifact is e55cd2cec32ffd6ed7ebe32e8f4c3272d44ab4ab618f2d1e9e2a79377f91d1f7
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:08.9476456Z Finalizing artifact upload
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:09.4583923Z Artifact dist-py3.12.16 successfully finalized. Artifact ID 18202032461
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:09.4585394Z Artifact dist-py3.12.16 has been successfully uploaded! Final size is 88905 bytes. Artifact ID is 18202032461
+Poetry build & unit tests (Python 3.12.16)	Upload distributions	2026-12-30T01:56:09.4590128Z Artifact download URL: https://github.com/edidada/milvus-ai-internet-apps/actions/runs/52658479938/artifacts/18202032461
+Poetry build & unit tests (Python 3.12.16)	Post Set up Python	﻿2026-12-30T01:56:09.4805044Z Post job cleanup.
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	﻿2026-12-30T01:56:09.6170959Z Post job cleanup.
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.7078481Z [command]/usr/bin/git version
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.7130838Z git version 2.56.1
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.7170749Z Temporarily overriding HOME='/home/runner/work/_temp/38fc839c-f12f-4874-bef2-be733085297a' before making global git config changes
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.7172137Z Adding repository directory to the temporary git global config as a safe directory
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.7176579Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.7219774Z Removing SSH command configuration
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.7227428Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.7289112Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.7643930Z Removing HTTP extra header
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.7654013Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.7703688Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8147600Z Removing includeIf entries pointing to credentials config files
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8169592Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8205148Z includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git.path
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8207166Z includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/worktrees/*.path
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8208602Z includeif.gitdir:/github/workspace/.git.path
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8209588Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8215561Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git.path
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8249098Z /home/runner/work/_temp/git-credentials-b4286773-5a3a-420a-854a-6237b6c19ae1.config
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8265824Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b4286773\-5a3a\-420a\-854a\-6237b6c19ae1\.config
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8306456Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/worktrees/*.path
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8337592Z /home/runner/work/_temp/git-credentials-b4286773-5a3a-420a-854a-6237b6c19ae1.config
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8346851Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b4286773\-5a3a\-420a\-854a\-6237b6c19ae1\.config
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8383609Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8411089Z /github/runner_temp/git-credentials-b4286773-5a3a-420a-854a-6237b6c19ae1.config
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8417767Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b4286773\-5a3a\-420a\-854a\-6237b6c19ae1\.config
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8454111Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8481908Z /github/runner_temp/git-credentials-b4286773-5a3a-420a-854a-6237b6c19ae1.config
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8488469Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b4286773\-5a3a\-420a\-854a\-6237b6c19ae1\.config
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8526183Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Poetry build & unit tests (Python 3.12.16)	Post Checkout	2026-12-30T01:56:09.8833526Z Removing credentials config '/home/runner/work/_temp/git-credentials-b4286773-5a3a-420a-854a-6237b6c19ae1.config'
+Poetry build & unit tests (Python 3.12.16)	Complete job	﻿2026-12-30T01:56:09.9029271Z Cleaning up orphan processes
+Poetry build & unit tests (Python 3.13.18)	Set up job	﻿2026-12-30T01:55:36.9233063Z Current runner version: '2.338.2'
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9253325Z ##[group]Runner Image Provisioner
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9254353Z Hosted Compute Agent
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9254856Z Version: 20261207.648
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9255304Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9255823Z Build Date: 2026-12-07T12:11:09Z
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9256338Z Worker ID: {d653b6b0-57fb-4ea1-a6e7-4b2ddfa7479d}
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9256851Z Region: us-east-1
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9257265Z Cloud: AWS
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9257660Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9258736Z ##[group]Operating System
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9259251Z Ubuntu
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9259631Z 26.04.1
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9260063Z LTS
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9260442Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9261080Z ##[group]Runner Image
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9261573Z Image: ubuntu-26.04
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9261971Z Version: 20261214.36.1
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9262712Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9264169Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9264863Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9265656Z ##[group]GITHUB_TOKEN Permissions
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9267448Z Contents: read
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9267849Z Metadata: read
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9268312Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9270018Z Secret source: Actions
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9270680Z Cache mode: write
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9271230Z Prepare workflow directory
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9503312Z Prepare all required actions
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:36.9556850Z Getting action download info
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:37.2058094Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:38.1661739Z Download action repository 'actions/setup-python@v7' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:38.3463363Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+Poetry build & unit tests (Python 3.13.18)	Set up job	2026-12-30T01:55:38.6441237Z Complete job name: Poetry build & unit tests (Python 3.13.18)
+Poetry build & unit tests (Python 3.13.18)	Checkout	﻿2026-12-30T01:55:38.7296118Z ##[group]Run actions/checkout@v7
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7297301Z with:
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7298121Z   repository: edidada/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7305728Z   token: ***
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7306566Z   ssh-strict: true
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7307317Z   ssh-user: git
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7308091Z   persist-credentials: true
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7308930Z   clean: true
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7309721Z   sparse-checkout-cone-mode: true
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7310701Z   fetch-depth: 1
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7311464Z   fetch-tags: false
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7312253Z   show-progress: true
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7313053Z   lfs: false
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7313958Z   submodules: false
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7314809Z   set-safe-directory: true
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7315676Z   allow-unsafe-pr-checkout: false
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.7316730Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8172376Z Syncing repository: edidada/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8176742Z ##[group]Getting Git version info
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8178818Z Working directory is '/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps'
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8181948Z [command]/usr/bin/git version
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8183168Z git version 2.56.1
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8187293Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8195412Z Temporarily overriding HOME='/home/runner/work/_temp/21db6b0c-6ba6-4c34-a0a9-eaaced418f14' before making global git config changes
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8198743Z Adding repository directory to the temporary git global config as a safe directory
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8201522Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8233561Z Deleting the contents of '/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps'
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8236620Z ##[group]Determining repository object format
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8238718Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8241106Z ##[group]Initializing the repository
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8243517Z [command]/usr/bin/git init /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8720082Z hint: Using 'master' as the name for the initial branch. This default branch name
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8722156Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8724385Z hint: to use in all of your new repositories, which will suppress this warning,
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8725876Z hint: call:
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8726745Z hint:
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8727774Z hint: 	git config --global init.defaultBranch <name>
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8728893Z hint:
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8729930Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8731830Z hint: 'development'. The just-created branch can be renamed via this command:
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8733025Z hint:
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8733924Z hint: 	git branch -m <name>
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8734875Z hint:
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8735890Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8737988Z Initialized empty Git repository in /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8747637Z [command]/usr/bin/git remote add origin https://github.com/edidada/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8801415Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8803189Z ##[group]Disabling automatic garbage collection
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8818616Z [command]/usr/bin/git config --local gc.auto 0
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8842536Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8844847Z ##[group]Setting up auth
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8846452Z Removing SSH command configuration
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8848451Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:38.8868888Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.0677914Z Removing HTTP extra header
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.0682811Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.0707451Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.0891210Z Removing includeIf entries pointing to credentials config files
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.0894509Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.0919800Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.1102204Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-74bf36a9-7be1-4928-856e-2d0cb67f4833.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.1129890Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git.path /home/runner/work/_temp/git-credentials-74bf36a9-7be1-4928-856e-2d0cb67f4833.config
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.1153024Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-74bf36a9-7be1-4928-856e-2d0cb67f4833.config
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.1179805Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-74bf36a9-7be1-4928-856e-2d0cb67f4833.config
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.1201133Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-74bf36a9-7be1-4928-856e-2d0cb67f4833.config
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.1221006Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.1222864Z ##[group]Fetching the repository
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.1226767Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c36f4c8b7979d1f337f31b88341e60e3d94b92e3:refs/remotes/origin/main
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4046417Z From https://github.com/edidada/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4048947Z  * [new ref]         c36f4c8b7979d1f337f31b88341e60e3d94b92e3 -> origin/main
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4055790Z [command]/usr/bin/git branch --list --remote origin/main
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4076351Z   origin/main
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4083548Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4102722Z c36f4c8b7979d1f337f31b88341e60e3d94b92e3
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4104592Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4105197Z ##[group]Determining the checkout info
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4105783Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4108144Z [command]/usr/bin/git sparse-checkout disable
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4159496Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4179765Z ##[group]Checking out the ref
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4181758Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4287776Z Switched to a new branch 'main'
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4294836Z branch 'main' set up to track 'origin/main'.
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4297897Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4337387Z [command]/usr/bin/git log -1 --format=%H
+Poetry build & unit tests (Python 3.13.18)	Checkout	2026-12-30T01:55:39.4354613Z c36f4c8b7979d1f337f31b88341e60e3d94b92e3
+Poetry build & unit tests (Python 3.13.18)	Set up Python	﻿2026-12-30T01:55:39.4550849Z ##[group]Run actions/setup-python@v7
+Poetry build & unit tests (Python 3.13.18)	Set up Python	2026-12-30T01:55:39.4551183Z with:
+Poetry build & unit tests (Python 3.13.18)	Set up Python	2026-12-30T01:55:39.4551437Z   python-version: 3.13.18
+Poetry build & unit tests (Python 3.13.18)	Set up Python	2026-12-30T01:55:39.4551791Z   check-latest: false
+Poetry build & unit tests (Python 3.13.18)	Set up Python	2026-12-30T01:55:39.4554025Z   token: ***
+Poetry build & unit tests (Python 3.13.18)	Set up Python	2026-12-30T01:55:39.4554416Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+Poetry build & unit tests (Python 3.13.18)	Set up Python	2026-12-30T01:55:39.4554807Z   update-environment: true
+Poetry build & unit tests (Python 3.13.18)	Set up Python	2026-12-30T01:55:39.4555092Z   allow-prereleases: false
+Poetry build & unit tests (Python 3.13.18)	Set up Python	2026-12-30T01:55:39.4555391Z   freethreaded: false
+Poetry build & unit tests (Python 3.13.18)	Set up Python	2026-12-30T01:55:39.4555672Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Set up Python	2026-12-30T01:55:39.5475379Z ##[group]Installed versions
+Poetry build & unit tests (Python 3.13.18)	Set up Python	2026-12-30T01:55:39.6831825Z Successfully set up CPython (3.13.18)
+Poetry build & unit tests (Python 3.13.18)	Set up Python	2026-12-30T01:55:39.6832952Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	﻿2026-12-30T01:55:39.6945277Z ##[group]Run pipx install poetry==2.5.3
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:39.6946017Z [36;1mpipx install poetry==2.5.3[0m
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:40.1605809Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:40.1606345Z env:
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:40.1606728Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:40.1607162Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:40.1607594Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:40.1607977Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:40.1608831Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:40.1609250Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:40.1609594Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:40.6129196Z creating virtual environment...
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:40.8981623Z installing poetry from spec 'poetry==2.5.3'...
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:49.3715110Z done! ✨ 🌟 ✨
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:49.3716045Z   installed package poetry 2.5.3, installed using Python 3.14.4
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:49.3716643Z   These apps are now available
+Poetry build & unit tests (Python 3.13.18)	Install Poetry	2026-12-30T01:55:49.3717001Z     - poetry
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	﻿2026-12-30T01:55:49.4023205Z ##[group]Run poetry install --no-interaction --no-ansi
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:49.4023622Z [36;1mpoetry install --no-interaction --no-ansi[0m
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:49.4052689Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:49.4053040Z env:
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:49.4053386Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:49.4053963Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:49.4054398Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:49.4054764Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:49.4055109Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:49.4055750Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:49.4056059Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:50.5548001Z Creating virtualenv milvus-ai-internet-apps-VLtHuZ9E-py3.13 in /home/runner/.cache/pypoetry/virtualenvs
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.6006539Z Installing dependencies from lock file
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.6425135Z 
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.6426067Z Package operations: 38 installs, 0 updates, 0 removals
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.6426476Z 
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.6426933Z   - Installing annotated-doc (0.0.7)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.6437833Z   - Installing annotated-types (0.9.0)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.6451731Z   - Installing anyio (4.16.0)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.6452854Z   - Installing cachetools (8.0.5)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.6457283Z   - Installing certifi (2026.11.20)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.6472160Z   - Installing charset-normalizer (3.5.3)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.6479527Z   - Installing click (8.5.1)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.6489201Z   - Installing dnspython (2.9.2)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.7077357Z   - Installing fastapi (0.168.5)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.7639967Z   - Installing grpcio (1.86.1)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.7679706Z   - Installing h11 (0.16.0)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.7783364Z   - Installing httpcore (1.0.9)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.7929506Z   - Installing httpx (0.29.0)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.7979460Z   - Installing idna (3.22)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.8030487Z   - Installing iniconfig (2.3.1)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.8287531Z   - Installing numpy (2.6.0)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.8297446Z   - Installing opentelemetry-api (1.46.2)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.8964540Z   - Installing packaging (26.4)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.8987286Z   - Installing pandas (3.1.2)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.8997709Z   - Installing pluggy (1.7.0)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.9022364Z   - Installing protobuf (7.37.1)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.9035567Z   - Installing pydantic (2.14.4)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.9148014Z   - Installing pydantic-core (2.50.5)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:51.9826560Z   - Installing pydantic-settings (2.16.4)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.0390228Z   - Installing pygments (2.21.1)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.0432996Z   - Installing pymilvus (3.0.7)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.0636139Z   - Installing pypdf (7.4.2)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.0789425Z   - Installing pytest (9.2.0)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.1140336Z   - Installing python-dateutil (4.0.0)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.2172868Z   - Installing python-dotenv (1.2.5)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.2539623Z   - Installing requests (2.34.2)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.2632882Z   - Installing ruff (0.17.8)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.2668009Z   - Installing starlette (1.11.2)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.2944803Z   - Installing typing-extensions (4.16.0)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.3081858Z   - Installing typing-inspection (0.4.5)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.3625959Z   - Installing tzdata (2026.6)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.3833540Z   - Installing urllib3 (2.8.1)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.3915459Z   - Installing uvicorn (0.58.0)
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.9454904Z 
+Poetry build & unit tests (Python 3.13.18)	Install project with dev dependencies	2026-12-30T01:55:52.9455786Z Installing the current project: milvus-ai-internet-apps (0.1.0)
+Poetry build & unit tests (Python 3.13.18)	Validate Poetry metadata and lock file	﻿2026-12-30T01:55:53.0548879Z ##[group]Run poetry check --lock
+Poetry build & unit tests (Python 3.13.18)	Validate Poetry metadata and lock file	2026-12-30T01:55:53.0549267Z [36;1mpoetry check --lock[0m
+Poetry build & unit tests (Python 3.13.18)	Validate Poetry metadata and lock file	2026-12-30T01:55:53.0578864Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.13.18)	Validate Poetry metadata and lock file	2026-12-30T01:55:53.0579152Z env:
+Poetry build & unit tests (Python 3.13.18)	Validate Poetry metadata and lock file	2026-12-30T01:55:53.0579436Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Validate Poetry metadata and lock file	2026-12-30T01:55:53.0579832Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.13.18)	Validate Poetry metadata and lock file	2026-12-30T01:55:53.0580218Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Validate Poetry metadata and lock file	2026-12-30T01:55:53.0580580Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Validate Poetry metadata and lock file	2026-12-30T01:55:53.0580918Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Validate Poetry metadata and lock file	2026-12-30T01:55:53.0581282Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Poetry build & unit tests (Python 3.13.18)	Validate Poetry metadata and lock file	2026-12-30T01:55:53.0581583Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Validate Poetry metadata and lock file	2026-12-30T01:55:53.3781874Z All set!
+Poetry build & unit tests (Python 3.13.18)	Lint	﻿2026-12-30T01:55:53.4492527Z ##[group]Run poetry run ruff check src tests
+Poetry build & unit tests (Python 3.13.18)	Lint	2026-12-30T01:55:53.4492958Z [36;1mpoetry run ruff check src tests[0m
+Poetry build & unit tests (Python 3.13.18)	Lint	2026-12-30T01:55:53.4521158Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.13.18)	Lint	2026-12-30T01:55:53.4521457Z env:
+Poetry build & unit tests (Python 3.13.18)	Lint	2026-12-30T01:55:53.4521844Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Lint	2026-12-30T01:55:53.4522258Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.13.18)	Lint	2026-12-30T01:55:53.4522660Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Lint	2026-12-30T01:55:53.4523009Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Lint	2026-12-30T01:55:53.4523361Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Lint	2026-12-30T01:55:53.4523869Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Poetry build & unit tests (Python 3.13.18)	Lint	2026-12-30T01:55:53.4524358Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Lint	2026-12-30T01:55:53.8895767Z All checks passed!
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	﻿2026-12-30T01:55:53.8929553Z ##[group]Run poetry build
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:53.8929908Z [36;1mpoetry build[0m
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:53.8959374Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:53.8959684Z env:
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:53.8959969Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:53.8960375Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:53.8960784Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:53.8961122Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:53.8961498Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:53.8961903Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:53.8962209Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:54.2627151Z Building milvus-ai-internet-apps (0.1.0)
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:54.2649032Z Building sdist
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:54.2659864Z   - Building sdist
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:54.2871758Z   - Built milvus_ai_internet_apps-0.1.0.tar.gz
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:54.2872418Z Building wheel
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:54.2874267Z   - Building wheel
+Poetry build & unit tests (Python 3.13.18)	Build wheel and sdist	2026-12-30T01:55:54.2979415Z   - Built milvus_ai_internet_apps-0.1.0-py3-none-any.whl
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	﻿2026-12-30T01:55:54.3732781Z ##[group]Run poetry run pytest -m "not integration"
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:54.3733174Z [36;1mpoetry run pytest -m "not integration"[0m
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:54.3762845Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:54.3763227Z env:
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:54.3763503Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:54.3764112Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:54.3764553Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:54.3764911Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:54.3765261Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:54.3765649Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:54.3765941Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.8823150Z ============================= test session starts ==============================
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.8824357Z platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.8824909Z rootdir: /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.8825343Z configfile: pyproject.toml
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.8825596Z testpaths: tests
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.8825838Z plugins: anyio-4.16.0
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.8826115Z collected 57 items / 1 deselected / 56 selected
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.8826318Z 
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.9437913Z tests/test_api.py ...                                                    [  5%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.9467228Z tests/test_chunking.py .......                                           [ 17%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.9484604Z tests/test_config.py .                                                   [ 19%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.9502419Z tests/test_embedding_adapters.py ....                                    [ 26%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.9522267Z tests/test_embeddings_rerank.py .....                                    [ 35%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:57.9931102Z tests/test_evaluation.py ....                                            [ 42%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:58.1178601Z tests/test_jobs_backup_acl.py .....                                      [ 51%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:58.1185816Z tests/test_memory_store.py ..                                            [ 55%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:55:59.9152148Z tests/test_milvus_store_hybrid.py ....                                   [ 62%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:56:00.2946041Z tests/test_parsers.py ......                                             [ 73%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:56:00.3357859Z tests/test_phase23.py .....                                              [ 82%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:56:00.3375221Z tests/test_query_rewrite_rerank.py ....                                  [ 89%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:56:00.4366981Z tests/test_service.py ......                                             [100%]
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:56:00.4367729Z 
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:56:00.4368116Z =============================== warnings summary ===============================
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:56:00.4369355Z ../../../.cache/pypoetry/virtualenvs/milvus-ai-internet-apps-VLtHuZ9E-py3.13/lib/python3.13/site-packages/fastapi/testclient.py:1
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:56:00.4370842Z   /home/runner/.cache/pypoetry/virtualenvs/milvus-ai-internet-apps-VLtHuZ9E-py3.13/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:56:00.4372126Z     from starlette.testclient import TestClient as TestClient  # noqa
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:56:00.4372486Z 
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:56:00.4374167Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+Poetry build & unit tests (Python 3.13.18)	Run unit tests	2026-12-30T01:56:00.4375201Z ================= 56 passed, 1 deselected, 1 warning in 3.64s ==================
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	﻿2026-12-30T01:56:00.6398202Z ##[group]Run python -m venv /tmp/smoke-venv
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6398560Z [36;1mpython -m venv /tmp/smoke-venv[0m
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6398888Z [36;1m/tmp/smoke-venv/bin/pip install --quiet dist/*.whl[0m
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6399348Z [36;1m/tmp/smoke-venv/bin/python -c "import milvus_ai_apps; print(milvus_ai_apps.__version__)"[0m
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6399791Z [36;1m/tmp/smoke-venv/bin/milvus-ai-apps --version[0m
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6429364Z shell: /usr/bin/bash -e {0}
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6429704Z env:
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6430001Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6430404Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6430804Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6431154Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6431524Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6431876Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:00.6432272Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:13.2080552Z 
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:13.2081476Z [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:13.2081988Z [notice] To update, run: /tmp/smoke-venv/bin/python -m pip install --upgrade pip
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:13.4776536Z 0.1.0
+Poetry build & unit tests (Python 3.13.18)	Smoke test built wheel and CLI	2026-12-30T01:56:13.6474587Z 0.1.0
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	﻿2026-12-30T01:56:13.6827543Z ##[group]Run actions/upload-artifact@v7
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6827865Z with:
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6828086Z   name: dist-py3.13.18
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6828365Z   path: dist/*
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6828581Z   if-no-files-found: error
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6828849Z   compression-level: 6
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6829092Z   overwrite: false
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6829331Z   include-hidden-files: false
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6829582Z   archive: true
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6829792Z env:
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6830064Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6830457Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6830857Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6831213Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6831602Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6831965Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.6832364Z ##[endgroup]
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.7958023Z With the provided path, there will be 2 files uploaded
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.7961155Z Artifact name is valid!
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.7961624Z Root directory input is valid!
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.9670137Z Uploading artifact: dist-py3.13.18.zip
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:13.9697431Z Beginning upload of artifact content to blob storage
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:14.0397624Z Uploaded bytes 88905
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:14.0545852Z Finished uploading artifact content to blob storage!
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:14.0546576Z SHA256 digest of uploaded artifact is 0e6bd860379e6176e9919f57274797155691a60339af6a8a508de9501edccfaf
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:14.0547210Z Finalizing artifact upload
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:14.4073672Z Artifact dist-py3.13.18 successfully finalized. Artifact ID 18203440352
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:14.4074708Z Artifact dist-py3.13.18 has been successfully uploaded! Final size is 88905 bytes. Artifact ID is 18203440352
+Poetry build & unit tests (Python 3.13.18)	Upload distributions	2026-12-30T01:56:14.4076308Z Artifact download URL: https://github.com/edidada/milvus-ai-internet-apps/actions/runs/52658479938/artifacts/18203440352
+Poetry build & unit tests (Python 3.13.18)	Post Set up Python	﻿2026-12-30T01:56:14.4220164Z Post job cleanup.
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	﻿2026-12-30T01:56:14.5282955Z Post job cleanup.
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.5948934Z [command]/usr/bin/git version
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.5981649Z git version 2.56.1
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6004341Z Temporarily overriding HOME='/home/runner/work/_temp/348d115d-1829-4af1-8df6-7462a424441a' before making global git config changes
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6005490Z Adding repository directory to the temporary git global config as a safe directory
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6007352Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6038403Z Removing SSH command configuration
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6042769Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6072097Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6280182Z Removing HTTP extra header
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6284175Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6309968Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6517600Z Removing includeIf entries pointing to credentials config files
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6524422Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6542253Z includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git.path
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6542837Z includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/worktrees/*.path
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6543523Z includeif.gitdir:/github/workspace/.git.path
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6544352Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6548701Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git.path
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6573566Z /home/runner/work/_temp/git-credentials-74bf36a9-7be1-4928-856e-2d0cb67f4833.config
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6581319Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-74bf36a9\-7be1\-4928\-856e\-2d0cb67f4833\.config
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6618526Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/worktrees/*.path
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6635317Z /home/runner/work/_temp/git-credentials-74bf36a9-7be1-4928-856e-2d0cb67f4833.config
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6644281Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/milvus-ai-internet-apps/milvus-ai-internet-apps/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-74bf36a9\-7be1\-4928\-856e\-2d0cb67f4833\.config
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6666135Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6680578Z /github/runner_temp/git-credentials-74bf36a9-7be1-4928-856e-2d0cb67f4833.config
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6687340Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-74bf36a9\-7be1\-4928\-856e\-2d0cb67f4833\.config
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6707496Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6721081Z /github/runner_temp/git-credentials-74bf36a9-7be1-4928-856e-2d0cb67f4833.config
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6726305Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-74bf36a9\-7be1\-4928\-856e\-2d0cb67f4833\.config
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6747340Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Poetry build & unit tests (Python 3.13.18)	Post Checkout	2026-12-30T01:56:14.6929098Z Removing credentials config '/home/runner/work/_temp/git-credentials-74bf36a9-7be1-4928-856e-2d0cb67f4833.config'
+Poetry build & unit tests (Python 3.13.18)	Complete job	﻿2026-12-30T01:56:14.7038293Z Cleaning up orphan processes
